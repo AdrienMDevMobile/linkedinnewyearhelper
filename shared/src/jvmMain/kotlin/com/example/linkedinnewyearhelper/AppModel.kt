@@ -55,6 +55,9 @@ class AppModel(
     private val connectionsFile = File(dataDir, "connections.csv")
     private val templatesDir = File(dataDir, "templates")
 
+    /** Last user-facing error (bad file, invalid name, missing field...), or null. Declared first: loading can set it. */
+    var error: String? by mutableStateOf(null)
+
     var connections: List<Connection> by mutableStateOf(loadConnections())
         private set
 
@@ -62,11 +65,8 @@ class AppModel(
     var templates: List<MessageTemplate> by mutableStateOf(loadTemplates())
         private set
 
-    /** Last user-facing error (bad file, invalid name, missing field...), or null. */
-    var error: String? by mutableStateOf(null)
-
-    /** Ids of Connections whose Messaged countdown is running. */
-    var countdowns: Set<Int> by mutableStateOf(emptySet())
+    /** Running Messaged countdowns: Connection id to when it started. */
+    var countdowns: Map<Int, Instant> by mutableStateOf(emptyMap())
         private set
 
     /** Why [connection]'s Message can't be copied with this Language Version (e.g. "Missing company"), or null if it can. */
@@ -90,13 +90,13 @@ class AppModel(
                 jobs.remove(id)
                 setMessaged(current(id), true)
             }
-            countdowns = jobs.keys.toSet()
+            countdowns = countdowns + (id to clock())
         }
     }
 
     fun cancelCountdown(connection: Connection) {
         jobs.remove(connection.id)?.cancel()
-        countdowns = jobs.keys.toSet()
+        countdowns = countdowns - connection.id
     }
 
     fun validateNow(connection: Connection) = setMessaged(connection, true)
@@ -170,11 +170,14 @@ class AppModel(
     fun renameTemplate(old: String, new: String): String? {
         nameError(new, renaming = old)?.let { return it }
         val from = File(templatesDir, old)
-        if (from.exists()) {
+        val to = File(templatesDir, new)
+        if (from.exists() && old.equals(new, ignoreCase = true)) {
             // via a temp name: a case-only rename is a no-op for Files.move on the case-insensitive macOS filesystem
             val tmp = File(templatesDir, ".rename-$new")
             Files.move(from.toPath(), tmp.toPath())
-            Files.move(tmp.toPath(), File(templatesDir, new).toPath())
+            Files.move(tmp.toPath(), to.toPath())
+        } else if (from.exists()) {
+            Files.move(from.toPath(), to.toPath())
         }
         putTemplates(templates.map { if (it.name == old) it.copy(name = new) else it })
         return null
@@ -216,7 +219,7 @@ class AppModel(
     private fun cancelAllCountdowns() {
         jobs.values.forEach { it.cancel() }
         jobs.clear()
-        countdowns = emptySet()
+        countdowns = emptyMap()
     }
 
     private fun saveConnections(list: List<Connection>) {
@@ -230,12 +233,20 @@ class AppModel(
 
     private fun loadConnections(): List<Connection> {
         if (!connectionsFile.exists()) return emptyList()
-        return CSVFormat.DEFAULT.builder().setHeader().setSkipHeaderRecord(true).get()
-            .parse(connectionsFile.reader()).use { records ->
-                records.mapIndexed { i, r ->
-                    Connection(i, r["firstName"], r["lastName"], r["url"], r["company"], r["messagedAt"].ifEmpty { null }?.let(Instant::parse))
+        return try {
+            CSVFormat.DEFAULT.builder().setHeader().setSkipHeaderRecord(true).get()
+                .parse(connectionsFile.reader()).use { records ->
+                    records.mapIndexed { i, r ->
+                        Connection(i, r["firstName"], r["lastName"], r["url"], r["company"], r["messagedAt"].ifEmpty { null }?.let(Instant::parse))
+                    }
                 }
-            }
+        } catch (e: Exception) {
+            // keep the file aside rather than let the next save overwrite it
+            val aside = File(dataDir, "connections.csv.unreadable-${System.currentTimeMillis()}")
+            connectionsFile.renameTo(aside)
+            error = "Could not read connections.csv (${e.message}). It was kept as ${aside.name}; import your Connections Export again."
+            emptyList()
+        }
     }
 
     private fun writeAtomically(file: File, text: String) {

@@ -72,6 +72,17 @@ class AppModelTest {
     }
 
     @Test
+    fun `an unreadable saved connections file does not block startup and is kept aside`() = runTest {
+        File(dir, "connections.csv").writeText("firstName,lastName,url,company,messagedAt\nA,B,u,c,not-a-date\n")
+
+        val model = model(backgroundScope)
+
+        assertEquals(emptyList(), model.connections)
+        assertTrue(model.error!!.startsWith("Could not read connections.csv"))
+        assertTrue(dir.listFiles()!!.any { it.name.startsWith("connections.csv.unreadable") })
+    }
+
+    @Test
     fun `Message Templates are listed by name and survive a reload, renamed and edited`() = runTest {
         val model = model(backgroundScope)
         model.createTemplate("Friends")
@@ -152,7 +163,7 @@ class AppModelTest {
         model.copyEn(0)
 
         advanceTimeBy(COUNTDOWN_MILLIS - 1)
-        assertEquals(setOf(0), model.countdowns)
+        assertEquals(setOf(0), model.countdowns.keys)
         assertNull(model.connections[0].messagedAt)
 
         advanceTimeBy(2)
@@ -161,7 +172,7 @@ class AppModelTest {
     }
 
     @Test
-    fun `cancel stops the countdown, validate now marks at once, and each row counts down on its own`() = runTest {
+    fun `cancel stops the countdown, validate now marks at once, and each Connection counts down on its own`() = runTest {
         val model = ready()
         model.copyEn(0)
         model.copyEn(1)

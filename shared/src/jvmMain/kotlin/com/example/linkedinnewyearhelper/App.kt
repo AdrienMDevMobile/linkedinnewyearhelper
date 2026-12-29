@@ -2,9 +2,6 @@
 
 package com.example.linkedinnewyearhelper
 
-import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.TooltipArea
 import androidx.compose.foundation.background
@@ -24,6 +21,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
@@ -48,6 +46,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameMillis
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
@@ -70,6 +69,8 @@ import java.awt.Toolkit
 import java.awt.datatransfer.DataFlavor
 import java.awt.datatransfer.StringSelection
 import java.io.File
+import java.time.Duration
+import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
@@ -109,7 +110,10 @@ fun App(dataDir: File, window: Frame) {
     }
 
     MaterialTheme {
-        Surface(Modifier.fillMaxSize().dragAndDropTarget(shouldStartDragAndDrop = { true }, target = dropTarget)) {
+        Surface(Modifier.fillMaxSize().dragAndDropTarget(
+            shouldStartDragAndDrop = { it.awtTransferable.isDataFlavorSupported(DataFlavor.javaFileListFlavor) },
+            target = dropTarget,
+        )) {
             Column(Modifier.padding(16.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     PrimaryTabRow(selectedTabIndex = tab, modifier = Modifier.weight(1f)) {
@@ -169,7 +173,7 @@ private fun ConnectionsTab(model: AppModel, onReset: () -> Unit) {
     var messagedView by remember { mutableStateOf(false) }
     var alphabetical by remember { mutableStateOf(true) } // default on every launch
     val pendingCount = model.connections.count { it.messagedAt == null }
-    val rows = if (messagedView) model.messaged() else model.pending(alphabetical)
+    val shown = if (messagedView) model.messaged() else model.pending(alphabetical)
 
     Column {
         Row(Modifier.padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -200,7 +204,7 @@ private fun ConnectionsTab(model: AppModel, onReset: () -> Unit) {
                 }
                 HorizontalDivider()
                 LazyColumn {
-                    items(rows, key = { it.id }) { c -> ConnectionRow(model, c, templates, columnWidth, messagedView) }
+                    items(shown, key = { it.id }) { c -> ConnectionRow(model, c, templates, columnWidth, messagedView) }
                 }
             }
         }
@@ -242,12 +246,17 @@ private fun ConnectionRow(model: AppModel, c: Connection, templates: List<Messag
                 }
             }
         }
-        if (c.id in model.countdowns) Row(verticalAlignment = Alignment.CenterVertically) {
-            val progress = remember { Animatable(0f) }
-            LaunchedEffect(Unit) { progress.animateTo(1f, tween(COUNTDOWN_MILLIS.toInt(), easing = LinearEasing)) }
-            LinearProgressIndicator(progress = { progress.value }, modifier = Modifier.weight(1f))
+        model.countdowns[c.id]?.let { started ->
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                // from the model's start time, so scrolling the row away and back doesn't restart the bar
+                var progress by remember { mutableStateOf(0f) }
+                LaunchedEffect(started) {
+                    while (true) withFrameMillis { progress = Duration.between(started, Instant.now()).toMillis() / COUNTDOWN_MILLIS.toFloat() }
+                }
+                LinearProgressIndicator(progress = { progress.coerceIn(0f, 1f) }, modifier = Modifier.weight(1f))
             TextButton(onClick = { model.cancelCountdown(c) }) { Text("Cancel") }
-            TextButton(onClick = { model.validateNow(c) }) { Text("Validate now") }
+                TextButton(onClick = { model.validateNow(c) }) { Text("Validate now") }
+            }
         }
     }
 }
@@ -283,17 +292,19 @@ private fun TemplatesTab(model: AppModel) {
         var name by remember(template.name) { mutableStateOf(template.name) }
         val nameError = model.nameError(name, renaming = template.name)
         Row(verticalAlignment = Alignment.CenterVertically) {
+            // renamed on Enter or when leaving the field, not on every keystroke (each rename moves the folder)
+            fun commitName() {
+                if (name != template.name && model.renameTemplate(template.name, name) == null) selected = name
+            }
             OutlinedTextField(
                 value = name,
-                onValueChange = {
-                    name = it
-                    if (it != template.name && model.renameTemplate(template.name, it) == null) selected = it
-                },
+                onValueChange = { name = it },
                 label = { Text("Name") },
                 isError = nameError != null,
                 supportingText = { nameError?.let { Text(it) } },
                 singleLine = true,
-                modifier = Modifier.weight(1f),
+                keyboardActions = KeyboardActions(onDone = { commitName() }),
+                modifier = Modifier.weight(1f).onFocusChanged { if (!it.isFocused) commitName() },
             )
             TextButton(onClick = { confirmDelete = true }) { Text("Delete") }
         }
