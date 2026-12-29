@@ -12,6 +12,7 @@ import java.io.File
 import java.nio.file.Files
 import java.nio.file.StandardCopyOption
 import java.text.Collator
+import java.time.Duration
 import java.time.Instant
 
 /** How long after a copy a Pending Connection is marked Messaged, unless cancelled. */
@@ -148,6 +149,12 @@ class AppModel(
 
     /** Messaged Connections, newest mark first. */
     fun messaged(): List<Connection> = connections.filter { it.messagedAt != null }.sortedByDescending { it.messagedAt }
+
+    /** How many Connections were marked Messaged in the last [window]. Reset or unticking lowers it: accepted. */
+    fun messagedWithin(window: Duration): Int {
+        val since = clock() - window
+        return connections.count { it.messagedAt?.isAfter(since) == true }
+    }
 
     /** Why [name] can't be used (as a new name, or as the new name of [renaming]), or null if it can. */
     fun nameError(name: String, renaming: String? = null): String? = when {

@@ -74,6 +74,8 @@ import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
+import java.util.Locale
+import kotlinx.coroutines.delay
 
 object SystemClipboard : Clipboard {
     override fun put(text: String) = Toolkit.getDefaultToolkit().systemClipboard.setContents(StringSelection(text), null)
@@ -189,24 +191,47 @@ private fun ConnectionsTab(model: AppModel, onReset: () -> Unit) {
             }
             OutlinedButton(onClick = onReset, Modifier.padding(start = 8.dp)) { Text("Reset") }
         }
-        BoxWithConstraints {
-            val templates = model.templates
-            // copy columns shrink as templates are added; the name column takes the rest
-            val columnWidth = if (templates.isEmpty()) 0.dp else min(110.dp, maxWidth * 0.6f / templates.size)
-            Column {
-                Row(Modifier.padding(vertical = 4.dp)) {
-                    Text("Connection", Modifier.weight(1f), fontWeight = FontWeight.Bold)
-                    templates.forEach { t ->
-                        Hint(t.name, Modifier.width(columnWidth)) {
-                            Text(t.name, maxLines = 3, overflow = TextOverflow.Ellipsis, fontWeight = FontWeight.Bold)
+        Box(Modifier.fillMaxSize()) {
+            BoxWithConstraints {
+                val templates = model.templates
+                // copy columns shrink as templates are added; the name column takes the rest
+                val columnWidth = if (templates.isEmpty()) 0.dp else min(110.dp, maxWidth * 0.6f / templates.size)
+                Column {
+                    Row(Modifier.padding(vertical = 4.dp)) {
+                        Text("Connection", Modifier.weight(1f), fontWeight = FontWeight.Bold)
+                        templates.forEach { t ->
+                            Hint(t.name, Modifier.width(columnWidth)) {
+                                Text(t.name, maxLines = 3, overflow = TextOverflow.Ellipsis, fontWeight = FontWeight.Bold)
+                            }
                         }
                     }
-                }
-                HorizontalDivider()
-                LazyColumn {
-                    items(shown, key = { it.id }) { c -> ConnectionRow(model, c, templates, columnWidth, messagedView) }
+                    HorizontalDivider()
+                    // bottom padding lets the last row scroll above the floating send counter
+                    LazyColumn(contentPadding = PaddingValues(bottom = 64.dp)) {
+                        items(shown, key = { it.id }) { c -> ConnectionRow(model, c, templates, columnWidth, messagedView) }
+                    }
                 }
             }
+            SendCounter(model, Modifier.align(Alignment.BottomEnd).padding(bottom = 12.dp, end = 12.dp))
+        }
+    }
+}
+
+@Composable
+private fun SendCounter(model: AppModel, modifier: Modifier) {
+    // the windows slide with time, so recount every minute even when nothing changes
+    var tick by remember { mutableStateOf(0) }
+    LaunchedEffect(Unit) { while (true) { delay(60_000); tick++ } }
+    val (day, week) = remember(tick, model.connections) {
+        model.messagedWithin(Duration.ofHours(24)) to model.messagedWithin(Duration.ofDays(7))
+    }
+    Surface(modifier, shape = MaterialTheme.shapes.medium, tonalElevation = 3.dp, shadowElevation = 3.dp) {
+        Hint(if (FRENCH) "Nous vous déconseillons de faire plus de 20 à 30 messages/jour, et 100 à 150 messages/semaine, pour ne pas risquer d'être bloqué."
+             else "We advise against sending more than 20–30 messages/day and 100–150 messages/week, to avoid getting blocked.") {
+            Text(
+                if (FRENCH) "Envoyés : $day en 24 h · $week en 7 jours" else "Sent: $day in 24 h · $week in 7 days",
+                Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+            )
         }
     }
 }
@@ -372,3 +397,5 @@ private fun Hint(text: String?, modifier: Modifier = Modifier, content: @Composa
 }
 
 private val DATE = DateTimeFormatter.ofLocalizedDateTime(FormatStyle.MEDIUM)
+
+private val FRENCH = Locale.getDefault().language == "fr"

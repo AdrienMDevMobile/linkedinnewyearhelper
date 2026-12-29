@@ -6,6 +6,7 @@ import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runTest
 import java.io.File
 import java.nio.file.Files
+import java.time.Duration
 import java.time.Instant
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -227,6 +228,24 @@ class AppModelTest {
         model.setMessaged(model.connections[0], true)
         assertEquals(listOf("Zoé", "emma"), names(model.messaged()))
         assertEquals(listOf("Émile", "Eric", "Anna"), names(model.pending(alphabetical = false)))
+    }
+
+    @Test
+    fun `the send counter counts Messaged marks in the last 24 hours and 7 days`() = runTest {
+        val model = model(backgroundScope)
+        model.importConnections(export("First Name,Last Name,URL\n" + (1..4).joinToString("") { "P$it,X,u$it\n" }))
+        val start = now
+        listOf(8 * 24L, 6 * 24L, 25L, 23L).forEachIndexed { i, hoursAgo ->
+            now = start.minus(Duration.ofHours(hoursAgo))
+            model.setMessaged(model.connections[i], true)
+        }
+        now = start
+
+        assertEquals(1, model.messagedWithin(Duration.ofHours(24)))
+        assertEquals(3, model.messagedWithin(Duration.ofDays(7)))
+
+        now = start.plus(Duration.ofHours(2)) // the 23h-old mark slides out of the day
+        assertEquals(0, model.messagedWithin(Duration.ofHours(24)))
     }
 
     @Test
