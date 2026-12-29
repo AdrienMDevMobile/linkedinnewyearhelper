@@ -2,9 +2,14 @@ package com.example.linkedinnewyearhelper
 
 import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.application
+import java.io.File
 
-fun main() = application {
-    Window(onCloseRequest = ::exitApplication, title = "LinkedIn New Year Helper") {
-        App()
+fun main() {
+    // outside the .app so a .dmg install can write to it
+    val dataDir = File(System.getProperty("user.home"), "Library/Application Support/LinkedInNewYearHelper").apply { mkdirs() }
+    application {
+        Window(onCloseRequest = ::exitApplication, title = "LinkedIn New Year Helper") {
+            App(dataDir, window)
+        }
     }
 }

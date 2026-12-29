@@ -20,9 +20,10 @@ compose.desktop {
         mainClass = "com.example.linkedinnewyearhelper.MainKt"
 
         nativeDistributions {
-            targetFormats(TargetFormat.Dmg, TargetFormat.Msi, TargetFormat.Deb)
-            packageName = "com.example.linkedinnewyearhelper"
+            targetFormats(TargetFormat.Dmg)
+            packageName = "LinkedInNewYearHelper"
             packageVersion = "1.0.0"
+            modules("java.instrument", "java.sql", "jdk.unsupported") // java.sql is needed by Commons CSV
         }
     }
 }
