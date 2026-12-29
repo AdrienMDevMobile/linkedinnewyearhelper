@@ -1,6 +1,6 @@
 @file:OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class, ExperimentalComposeUiApi::class)
 
-package com.example.linkedinnewyearhelper
+package com.example.linkedinnewyearhelper.view
 
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.TooltipArea
@@ -41,10 +41,10 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameMillis
 import androidx.compose.ui.Alignment
@@ -60,14 +60,22 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.min
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.linkedinnewyearhelper.data.Connection
+import com.example.linkedinnewyearhelper.data.ConnectionRepository
+import com.example.linkedinnewyearhelper.data.Language
+import com.example.linkedinnewyearhelper.data.MAX_TEMPLATES
+import com.example.linkedinnewyearhelper.data.MessageTemplate
+import com.example.linkedinnewyearhelper.data.PLACEHOLDERS
+import com.example.linkedinnewyearhelper.data.SystemClipboard
+import com.example.linkedinnewyearhelper.data.TemplateRepository
 import java.awt.Desktop
 import java.awt.FileDialog
 import java.awt.Frame
-import java.awt.Toolkit
 import java.awt.datatransfer.DataFlavor
-import java.awt.datatransfer.StringSelection
 import java.io.File
 import java.time.Duration
 import java.time.Instant
@@ -75,37 +83,25 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import java.util.Locale
-import kotlinx.coroutines.delay
-
-object SystemClipboard : Clipboard {
-    override fun put(text: String) = Toolkit.getDefaultToolkit().systemClipboard.setContents(StringSelection(text), null)
-}
 
 @Composable
-fun App(dataDir: File, window: Frame) {
-    val scope = rememberCoroutineScope()
-    // shortcut: file IO runs on the UI thread; fine for a few thousand rows, move to Dispatchers.IO if it ever stutters
-    val model = remember { AppModel(dataDir, SystemClipboard, scope) }
-    var tab by remember { mutableStateOf(1) } // opens on Connections
-    var status by remember { mutableStateOf<String?>(null) }
-    var resetOpen by remember { mutableStateOf(false) }
-    var resetFile by remember { mutableStateOf<File?>(null) }
+fun App(connections: ConnectionRepository, templates: TemplateRepository, dataDir: File, window: Frame) {
+    val helper = viewModel { HelperViewModel(connections) }
+    val connectionsViewModel = viewModel { ConnectionsViewModel(connections, templates, SystemClipboard) }
+    val templatesViewModel = viewModel { TemplatesViewModel(templates, connections) }
+    val state by helper.uiState.collectAsState()
 
     fun pickExport(): File? {
         val dialog = FileDialog(window, "Choose Connections.csv", FileDialog.LOAD).apply { isVisible = true }
         return dialog.file?.let { File(dialog.directory, it) }
     }
-    fun import(file: File) {
-        status = if (model.reset(file)) "Imported ${model.connections.size} Connections from ${file.name}" else null
-    }
-    fun receive(file: File) = if (model.connections.isEmpty()) import(file) else resetFile = file // later imports go through Reset
 
     val dropTarget = remember {
         object : DragAndDropTarget {
             override fun onDrop(event: DragAndDropEvent): Boolean {
                 val file = (event.awtTransferable.getTransferData(DataFlavor.javaFileListFlavor) as? List<*>)?.firstOrNull() as? File
                     ?: return false
-                receive(file)
+                helper.receive(file)
                 return true
             }
         }
@@ -118,82 +114,80 @@ fun App(dataDir: File, window: Frame) {
         )) {
             Column(Modifier.padding(16.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    PrimaryTabRow(selectedTabIndex = tab, modifier = Modifier.weight(1f)) {
-                        Tab(tab == 0, onClick = { tab = 0 }, text = { Text("Message Template") })
-                        Tab(tab == 1, onClick = { tab = 1 }, text = { Text("Connections") })
+                    PrimaryTabRow(selectedTabIndex = state.tab.ordinal, modifier = Modifier.weight(1f)) {
+                        Tab(state.tab == Tab.TEMPLATES, onClick = { helper.selectTab(Tab.TEMPLATES) }, text = { Text("Message Template") })
+                        Tab(state.tab == Tab.CONNECTIONS, onClick = { helper.selectTab(Tab.CONNECTIONS) }, text = { Text("Connections") })
                     }
                     TextButton(onClick = { Desktop.getDesktop().open(dataDir) }) { Text("Open data folder") }
                 }
-                (model.error ?: status)?.let { message ->
+                state.notice?.let { notice ->
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(
-                            message,
-                            color = if (model.error != null) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface,
+                            notice.text,
+                            color = if (notice.isError) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface,
                             modifier = Modifier.weight(1f),
                         )
-                        TextButton(onClick = { model.error = null; status = null }) { Text("Dismiss") }
+                        TextButton(onClick = helper::dismissNotice) { Text("Dismiss") }
                     }
                 }
-                when (tab) {
-                    0 -> TemplatesTab(model)
-                    else -> if (model.connections.isEmpty()) {
+                when (state.tab) {
+                    Tab.TEMPLATES -> TemplatesTab(templatesViewModel)
+                    Tab.CONNECTIONS -> if (state.connectionCount == 0) {
                         Column(Modifier.fillMaxSize(), Arrangement.Center, Alignment.CenterHorizontally) {
-                            Button(onClick = { pickExport()?.let(::import) }) { Text("Import Connections Export…") }
+                            Button(onClick = { pickExport()?.let(helper::import) }) { Text("Import Connections Export…") }
                             Text("or drop Connections.csv on this window", Modifier.padding(top = 8.dp))
                         }
                     } else {
-                        ConnectionsTab(model, onReset = { resetOpen = true })
+                        ConnectionsTab(connectionsViewModel, onReset = helper::openReset)
                     }
                 }
             }
         }
 
-        if (resetOpen) AlertDialog(
-            onDismissRequest = { resetOpen = false },
-            title = { Text("Reset the connection list?") },
-            text = { Text("Either replace all Connections with a new Connections Export, or keep them and clear the ${model.messaged().size} Messaged marks. Message Templates are kept.") },
-            confirmButton = {
-                TextButton(onClick = { resetOpen = false; pickExport()?.let(::import) }) { Text("Choose new export…") }
-                TextButton(onClick = { resetOpen = false; model.reset(); status = "All Connections are Pending again" }) { Text("Clear Messaged marks") }
-            },
-            dismissButton = { TextButton(onClick = { resetOpen = false }) { Text("Cancel") } },
-        )
-        resetFile?.let { file ->
-            AlertDialog(
-                onDismissRequest = { resetFile = null },
+        when (val dialog = state.resetDialog) {
+            ResetDialog.Choose -> AlertDialog(
+                onDismissRequest = helper::closeReset,
                 title = { Text("Reset the connection list?") },
-                text = { Text("Replace all ${model.connections.size} Connections with those of ${file.name}? The ${model.messaged().size} Messaged marks are cleared. Message Templates are kept.") },
-                confirmButton = { TextButton(onClick = { resetFile = null; import(file) }) { Text("Replace") } },
-                dismissButton = { TextButton(onClick = { resetFile = null }) { Text("Cancel") } },
+                text = { Text("Either replace all Connections with a new Connections Export, or keep them and clear the ${state.messagedCount} Messaged marks. Message Templates are kept.") },
+                confirmButton = {
+                    TextButton(onClick = { helper.closeReset(); pickExport()?.let(helper::import) }) { Text("Choose new export…") }
+                    TextButton(onClick = helper::clearMarks) { Text("Clear Messaged marks") }
+                },
+                dismissButton = { TextButton(onClick = helper::closeReset) { Text("Cancel") } },
             )
+            is ResetDialog.Replace -> AlertDialog(
+                onDismissRequest = helper::closeReset,
+                title = { Text("Reset the connection list?") },
+                text = { Text("Replace all ${state.connectionCount} Connections with those of ${dialog.file.name}? The ${state.messagedCount} Messaged marks are cleared. Message Templates are kept.") },
+                confirmButton = { TextButton(onClick = { helper.import(dialog.file) }) { Text("Replace") } },
+                dismissButton = { TextButton(onClick = helper::closeReset) { Text("Cancel") } },
+            )
+            null -> {}
         }
     }
 }
 
 @Composable
-private fun ConnectionsTab(model: AppModel, onReset: () -> Unit) {
-    var messagedView by remember { mutableStateOf(false) }
-    var alphabetical by remember { mutableStateOf(true) } // default on every launch
-    val pendingCount = model.connections.count { it.messagedAt == null }
-    val shown = if (messagedView) model.messaged() else model.pending(alphabetical)
+private fun ConnectionsTab(viewModel: ConnectionsViewModel, onReset: () -> Unit) {
+    val state by viewModel.uiState.collectAsState()
 
     Column {
         Row(Modifier.padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(if (messagedView) "Messaged (${model.connections.size - pendingCount})" else "Pending ($pendingCount)", fontWeight = FontWeight.Bold)
-            TextButton(onClick = { messagedView = !messagedView }) {
-                Text(if (messagedView) "Pending ($pendingCount)" else "Messaged (${model.connections.size - pendingCount})")
+            Text(if (state.messagedView) "Messaged (${state.messagedCount})" else "Pending (${state.pendingCount})", fontWeight = FontWeight.Bold)
+            TextButton(onClick = { viewModel.showMessaged(!state.messagedView) }) {
+                Text(if (state.messagedView) "Pending (${state.pendingCount})" else "Messaged (${state.messagedCount})")
             }
             Box(Modifier.weight(1f))
-            if (!messagedView) SingleChoiceSegmentedButtonRow {
+            if (!state.messagedView) SingleChoiceSegmentedButtonRow {
                 listOf("Alphabetical" to true, "Export order" to false).forEachIndexed { i, (label, value) ->
-                    SegmentedButton(alphabetical == value, { alphabetical = value }, SegmentedButtonDefaults.itemShape(i, 2)) { Text(label) }
+                    SegmentedButton(state.alphabetical == value, { viewModel.sortAlphabetically(value) }, SegmentedButtonDefaults.itemShape(i, 2)) { Text(label) }
                 }
             }
             OutlinedButton(onClick = onReset, Modifier.padding(start = 8.dp)) { Text("Reset") }
         }
         Box(Modifier.fillMaxSize()) {
             BoxWithConstraints {
-                val templates = model.templates
+                val templates = state.templates
                 // copy columns shrink as templates are added; the name column takes the rest
                 val columnWidth = if (templates.isEmpty()) 0.dp else min(110.dp, maxWidth * 0.6f / templates.size)
                 Column {
@@ -208,23 +202,19 @@ private fun ConnectionsTab(model: AppModel, onReset: () -> Unit) {
                     HorizontalDivider()
                     // bottom padding lets the last row scroll above the floating send counter
                     LazyColumn(contentPadding = PaddingValues(bottom = 64.dp)) {
-                        items(shown, key = { it.id }) { c -> ConnectionRow(model, c, templates, columnWidth, messagedView) }
+                        items(state.shown, key = { it.id }) { c ->
+                            ConnectionRow(viewModel, c, templates, columnWidth, state.messagedView, state.countdowns[c.id])
+                        }
                     }
                 }
             }
-            SendCounter(model, Modifier.align(Alignment.BottomEnd).padding(bottom = 12.dp, end = 12.dp))
+            SendCounter(state.sentLastDay, state.sentLastWeek, Modifier.align(Alignment.BottomEnd).padding(bottom = 12.dp, end = 12.dp))
         }
     }
 }
 
 @Composable
-private fun SendCounter(model: AppModel, modifier: Modifier) {
-    // the windows slide with time, so recount every minute even when nothing changes
-    var tick by remember { mutableStateOf(0) }
-    LaunchedEffect(Unit) { while (true) { delay(60_000); tick++ } }
-    val (day, week) = remember(tick, model.connections) {
-        model.messagedWithin(Duration.ofHours(24)) to model.messagedWithin(Duration.ofDays(7))
-    }
+private fun SendCounter(day: Int, week: Int, modifier: Modifier) {
     Surface(modifier, shape = MaterialTheme.shapes.medium, tonalElevation = 3.dp, shadowElevation = 3.dp) {
         Hint(if (FRENCH) "Nous vous déconseillons de faire plus de 20 à 30 messages/jour, et 100 à 150 messages/semaine, pour ne pas risquer d'être bloqué."
              else "We advise against sending more than 20–30 messages/day and 100–150 messages/week, to avoid getting blocked.") {
@@ -237,12 +227,19 @@ private fun SendCounter(model: AppModel, modifier: Modifier) {
 }
 
 @Composable
-private fun ConnectionRow(model: AppModel, c: Connection, templates: List<MessageTemplate>, columnWidth: androidx.compose.ui.unit.Dp, messagedView: Boolean) {
+private fun ConnectionRow(
+    viewModel: ConnectionsViewModel,
+    c: Connection,
+    templates: List<MessageTemplate>,
+    columnWidth: Dp,
+    messagedView: Boolean,
+    countdownStarted: Instant?,
+) {
     val uriHandler = LocalUriHandler.current
     Column(Modifier.padding(vertical = 2.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            if (messagedView) Checkbox(checked = true, onCheckedChange = { model.setMessaged(c, false) })
-            // LinkedIn exports members who hide their data as fully empty rows: show them, but visibly
+            if (messagedView) Checkbox(checked = true, onCheckedChange = { viewModel.setMessaged(c, false) })
+            // imports drop nameless rows, but a connections.csv saved before that can still hold some
             val label = listOf("${c.firstName} ${c.lastName}".trim(), c.company).filter { it.isNotBlank() }.joinToString(" · ")
                 .ifEmpty { "(no name in the Connections Export)" }
             Column(Modifier.weight(1f)) {
@@ -260,10 +257,10 @@ private fun ConnectionRow(model: AppModel, c: Connection, templates: List<Messag
             templates.forEach { t ->
                 Row(Modifier.width(columnWidth)) {
                     Language.entries.forEach { lang ->
-                        val blocked = model.copyBlockedReason(c, t.name, lang)
+                        val blocked = viewModel.blockedReason(c, t, lang)
                         Hint(blocked) {
                             TextButton(
-                                onClick = { model.copy(c, t.name, lang) },
+                                onClick = { viewModel.copy(c, t, lang) },
                                 enabled = blocked == null,
                                 contentPadding = PaddingValues(4.dp),
                                 modifier = Modifier.defaultMinSize(minWidth = 1.dp, minHeight = 1.dp),
@@ -273,78 +270,67 @@ private fun ConnectionRow(model: AppModel, c: Connection, templates: List<Messag
                 }
             }
         }
-        model.countdowns[c.id]?.let { started ->
+        countdownStarted?.let { started ->
             Row(verticalAlignment = Alignment.CenterVertically) {
-                // from the model's start time, so scrolling the row away and back doesn't restart the bar
+                // from the ViewModel's start time, so scrolling the row away and back doesn't restart the bar
                 var progress by remember { mutableStateOf(0f) }
                 LaunchedEffect(started) {
                     while (true) withFrameMillis { progress = Duration.between(started, Instant.now()).toMillis() / COUNTDOWN_MILLIS.toFloat() }
                 }
                 LinearProgressIndicator(progress = { progress.coerceIn(0f, 1f) }, modifier = Modifier.weight(1f))
-            TextButton(onClick = { model.cancelCountdown(c) }) { Text("Cancel") }
-                TextButton(onClick = { model.validateNow(c) }) { Text("Validate now") }
+                TextButton(onClick = { viewModel.cancelCountdown(c) }) { Text("Cancel") }
+                TextButton(onClick = { viewModel.validateNow(c) }) { Text("Validate now") }
             }
         }
     }
 }
 
 @Composable
-private fun TemplatesTab(model: AppModel) {
-    var selected by remember { mutableStateOf(model.templates.firstOrNull()?.name) }
-    var language by remember { mutableStateOf(Language.EN) }
-    var confirmDelete by remember { mutableStateOf(false) }
-    val template = model.templates.find { it.name == selected }
+private fun TemplatesTab(viewModel: TemplatesViewModel) {
+    val state by viewModel.uiState.collectAsState()
+    val template = state.selected
 
     Column(Modifier.padding(top = 8.dp)) {
-        model.templates.forEach { t ->
+        state.templates.forEach { t ->
             Text(
                 t.name,
                 Modifier.fillMaxWidth()
-                    .background(if (t.name == selected) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surface)
-                    .clickable { selected = t.name }
+                    .background(if (t.name == template?.name) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surface)
+                    .clickable { viewModel.select(t.name) }
                     .padding(8.dp),
             )
         }
-        Hint(if (model.templates.size >= 10) "You can have at most 10 Message Templates" else null) {
-            TextButton(enabled = model.templates.size < 10, onClick = {
-                val name = generateSequence(1) { it + 1 }.map { if (it == 1) "New template" else "New template $it" }
-                    .first { model.nameError(it) == null }
-                model.createTemplate(name)
-                selected = name
-            }) { Text("+ Add") }
+        Hint(if (state.canAdd) null else "You can have at most $MAX_TEMPLATES Message Templates") {
+            TextButton(enabled = state.canAdd, onClick = viewModel::add) { Text("+ Add") }
         }
         if (template == null) return@Column
         HorizontalDivider()
 
+        // text fields keep their own buffer: they must be updated synchronously, and the uiState arrives a frame later
         var name by remember(template.name) { mutableStateOf(template.name) }
-        val nameError = model.nameError(name, renaming = template.name)
         Row(verticalAlignment = Alignment.CenterVertically) {
-            // renamed on Enter or when leaving the field, not on every keystroke (each rename moves the folder)
-            fun commitName() {
-                if (name != template.name && model.renameTemplate(template.name, name) == null) selected = name
-            }
             OutlinedTextField(
                 value = name,
-                onValueChange = { name = it },
+                onValueChange = { name = it; viewModel.editName(it) },
                 label = { Text("Name") },
-                isError = nameError != null,
-                supportingText = { nameError?.let { Text(it) } },
+                isError = state.nameError != null,
+                supportingText = { state.nameError?.let { Text(it) } },
                 singleLine = true,
-                keyboardActions = KeyboardActions(onDone = { commitName() }),
-                modifier = Modifier.weight(1f).onFocusChanged { if (!it.isFocused) commitName() },
+                keyboardActions = KeyboardActions(onDone = { viewModel.commitName() }),
+                modifier = Modifier.weight(1f).onFocusChanged { if (!it.isFocused) viewModel.commitName() },
             )
-            TextButton(onClick = { confirmDelete = true }) { Text("Delete") }
+            TextButton(onClick = viewModel::askDelete) { Text("Delete") }
         }
 
-        PrimaryTabRow(selectedTabIndex = language.ordinal) {
-            Language.entries.forEach { lang -> Tab(language == lang, onClick = { language = lang }, text = { Text(lang.name) }) }
+        PrimaryTabRow(selectedTabIndex = state.language.ordinal) {
+            Language.entries.forEach { lang -> Tab(state.language == lang, onClick = { viewModel.selectLanguage(lang) }, text = { Text(lang.name) }) }
         }
-        val saved = template.versions[language].orEmpty()
-        var value by remember(template.name, language) { mutableStateOf(TextFieldValue(saved, TextRange(saved.length))) }
-        var everFocused by remember(template.name, language) { mutableStateOf(false) }
+        val saved = template.versions[state.language].orEmpty()
+        var value by remember(template.name, state.language) { mutableStateOf(TextFieldValue(saved, TextRange(saved.length))) }
+        var everFocused by remember(template.name, state.language) { mutableStateOf(false) }
         fun edit(new: TextFieldValue) {
+            if (new.text != value.text) viewModel.setText(new.text) // not on cursor-only moves
             value = new
-            if (new.text != template.versions[language].orEmpty()) model.setText(template.name, language, new.text)
         }
         Row(Modifier.padding(vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
             PLACEHOLDERS.forEach { token ->
@@ -359,30 +345,23 @@ private fun TemplatesTab(model: AppModel) {
         OutlinedTextField(
             value = value,
             onValueChange = ::edit,
-            label = { Text("${language.name} version") },
+            label = { Text("${state.language.name} version") },
             modifier = Modifier.fillMaxWidth().height(180.dp).onFocusChanged { if (it.isFocused) everFocused = true },
         )
-        val unknown = Regex("""\{[^{}]*}""").findAll(value.text).map { it.value }.filter { it !in PLACEHOLDERS }.toSet()
-        if (unknown.isNotEmpty()) Text("Unknown placeholder: ${unknown.joinToString()}", color = MaterialTheme.colorScheme.error)
+        if (state.unknownPlaceholders.isNotEmpty()) Text("Unknown placeholder: ${state.unknownPlaceholders.joinToString()}", color = MaterialTheme.colorScheme.error)
         if (template.versions.isEmpty()) Text("Write an EN or FR version to save this Message Template.", color = MaterialTheme.colorScheme.error)
-        model.connections.firstOrNull()?.let { c ->
+        state.preview?.let { (c, message) ->
             Text("Preview for ${c.firstName} ${c.lastName}", Modifier.padding(top = 8.dp), fontWeight = FontWeight.Bold)
-            Text(fillMessage(value.text, c))
+            Text(message)
         }
     }
 
-    if (confirmDelete) AlertDialog(
-        onDismissRequest = { confirmDelete = false },
-        title = { Text("Delete $selected?") },
+    if (state.confirmDelete) AlertDialog(
+        onDismissRequest = viewModel::cancelDelete,
+        title = { Text("Delete ${template?.name}?") },
         text = { Text("Its EN and FR versions are deleted from the data folder.") },
-        confirmButton = {
-            TextButton(onClick = {
-                confirmDelete = false
-                selected?.let(model::deleteTemplate)
-                selected = model.templates.firstOrNull()?.name
-            }) { Text("Delete") }
-        },
-        dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text("Cancel") } },
+        confirmButton = { TextButton(onClick = viewModel::delete) { Text("Delete") } },
+        dismissButton = { TextButton(onClick = viewModel::cancelDelete) { Text("Cancel") } },
     )
 }
 

@@ -4,6 +4,7 @@ Desktop app to message LinkedIn Connections for the new year: import the Connect
 
 - **Desktop (JVM) only**, despite living in Android Studio: no Android target, APIs or skills. Why: `docs/adr/0001-compose-desktop-not-android.md`.
 - Modules: `shared` (UI + logic, Compose Multiplatform) and `desktopApp` (entry point).
+- In `shared`: `data/` (models, pure business rules, observable repositories) and `view/` (composables + one ViewModel per area exposing a `StateFlow` UiState). Composables never call a repository. Rules: `docs/adr/0002-view-data-architecture.md`.
 - Run: `./gradlew :desktopApp:run`. Test: `./gradlew :shared:jvmTest`.
 - Before adding a library, storage, CSV parsing or packaging: read `docs/technology-choice.md` (decisions already made, e.g. `.dmg` needs the `java.sql` module).
 
