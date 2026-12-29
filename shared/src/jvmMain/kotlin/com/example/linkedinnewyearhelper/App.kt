@@ -217,7 +217,9 @@ private fun ConnectionRow(model: AppModel, c: Connection, templates: List<Messag
     Column(Modifier.padding(vertical = 2.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             if (messagedView) Checkbox(checked = true, onCheckedChange = { model.setMessaged(c, false) })
+            // LinkedIn exports members who hide their data as fully empty rows: show them, but visibly
             val label = listOf("${c.firstName} ${c.lastName}".trim(), c.company).filter { it.isNotBlank() }.joinToString(" · ")
+                .ifEmpty { "(no name in the Connections Export)" }
             Column(Modifier.weight(1f)) {
                 if (c.url.isBlank()) Text(label)
                 else Text(
