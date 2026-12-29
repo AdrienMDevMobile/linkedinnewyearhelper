@@ -1,3 +1,12 @@
+## Project
+
+Desktop app to message LinkedIn Connections for the new year: import the Connections Export, fill a Message Template, open each profile and copy the Message.
+
+- **Desktop (JVM) only**, despite living in Android Studio: no Android target, APIs or skills. Why: `docs/adr/0001-compose-desktop-not-android.md`.
+- Modules: `shared` (UI + logic, Compose Multiplatform) and `desktopApp` (entry point).
+- Run: `./gradlew :desktopApp:run`. Test: `./gradlew :shared:jvmTest`.
+- Before adding a library, storage, CSV parsing or packaging: read `docs/technology-choice.md` (decisions already made, e.g. `.dmg` needs the `java.sql` module).
+
 ## Agent skills
 
 ### Issue tracker
