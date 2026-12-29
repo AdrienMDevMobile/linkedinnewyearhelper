@@ -63,6 +63,15 @@ class AppModelTest {
     }
 
     @Test
+    fun `importing drops Connections with no first and no last name`() = runTest {
+        val model = model(backgroundScope)
+
+        model.importConnections(export("First Name,Last Name,URL\n,,u0\n  ,  ,u1\nAnn,,u2\n,Lee,u3\n"))
+
+        assertEquals(listOf(0 to "u2", 1 to "u3"), model.connections.map { it.id to it.url })
+    }
+
+    @Test
     fun `a file that is not a Connections Export shows an error and keeps current Connections`() = runTest {
         val model = imported()
 

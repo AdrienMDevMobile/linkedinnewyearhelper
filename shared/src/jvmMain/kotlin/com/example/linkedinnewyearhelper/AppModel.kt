@@ -279,10 +279,12 @@ class AppModel(
                 .parse(text.substring(start).removePrefix("﻿").reader()).use { records ->
                     val missing = REQUIRED.filterNot { records.headerMap.containsKey(it) }
                     require(missing.isEmpty()) { "${export.name} is not a Connections Export: missing ${missing.joinToString()}" }
-                    records.mapIndexed { i, r ->
+                    records.map { r ->
                         fun field(name: String) = if (r.isSet(name)) r[name].trim() else ""
-                        Connection(i, field("First Name"), field("Last Name"), field("URL"), field("Company"), null)
+                        Connection(0, field("First Name"), field("Last Name"), field("URL"), field("Company"), null)
                     }
+                        .filterNot { it.firstName.isEmpty() && it.lastName.isEmpty() }
+                        .mapIndexed { i, c -> c.copy(id = i) }
                 }
         }
     }
