@@ -12,6 +12,7 @@ import com.example.linkedinnewyearhelper.data.messaged
 import com.example.linkedinnewyearhelper.data.messagedWithin
 import com.example.linkedinnewyearhelper.data.pending
 import com.example.linkedinnewyearhelper.view.uiState.ConnectionUiState
+import com.example.linkedinnewyearhelper.view.uiState.ConnectionsView
 import com.example.linkedinnewyearhelper.view.uiState.ConnectionsUiState
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -41,7 +42,7 @@ class ConnectionsViewModel(
     scope: CoroutineScope = CoroutineScope(Dispatchers.Main.immediate + SupervisorJob()),
     private val clock: () -> Instant = Instant::now,
 ) : ViewModel(scope) {
-    private data class Options(val messagedView: Boolean = false, val alphabetical: Boolean = true)
+    private data class Options(val view: ConnectionsView = ConnectionsView.Pending, val alphabetical: Boolean = true)
 
     private val options = MutableStateFlow(Options())
     private val countdowns = MutableStateFlow<Map<Int, Instant>>(emptyMap())
@@ -58,9 +59,12 @@ class ConnectionsViewModel(
         combine(connections.connections, templates.templates, options, countdowns, minutes) { list, temps, opts, running, _ ->
             val now = clock()
             val messagedCount = list.count { it.messagedAt != null }
-            val shown = if (opts.messagedView) messaged(list) else pending(list, opts.alphabetical)
+            val shown = when (opts.view) {
+                ConnectionsView.Pending -> pending(list, opts.alphabetical)
+                ConnectionsView.Messaged -> messaged(list)
+            }
             ConnectionsUiState(
-                messagedView = opts.messagedView,
+                view = opts.view,
                 alphabetical = opts.alphabetical,
                 shown = shown.map { c ->
                     ConnectionUiState(
@@ -84,7 +88,7 @@ class ConnectionsViewModel(
         viewModelScope.launch { connections.resets.collect { cancelAllCountdowns() } }
     }
 
-    fun showMessaged(messaged: Boolean) = options.update { it.copy(messagedView = messaged) }
+    fun show(view: ConnectionsView) = options.update { it.copy(view = view) }
 
     fun sortAlphabetically(alphabetical: Boolean) = options.update { it.copy(alphabetical = alphabetical) }
 

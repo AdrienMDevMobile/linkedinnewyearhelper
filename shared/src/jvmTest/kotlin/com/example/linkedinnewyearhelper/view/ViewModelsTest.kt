@@ -9,6 +9,7 @@ import com.example.linkedinnewyearhelper.data.FileTemplateDataSource
 import com.example.linkedinnewyearhelper.data.TemplateRepository
 import com.example.linkedinnewyearhelper.data.models.Language
 import com.example.linkedinnewyearhelper.data.exportFile
+import com.example.linkedinnewyearhelper.view.uiState.ConnectionsView
 import com.example.linkedinnewyearhelper.view.viewmodel.COUNTDOWN_MILLIS
 import com.example.linkedinnewyearhelper.view.viewmodel.ConnectionsViewModel
 import com.example.linkedinnewyearhelper.view.viewmodel.HelperViewModel
@@ -134,7 +135,7 @@ class ViewModelsTest {
         r.vm.markMessaged(r.person(0))
 
         assertEquals(listOf("Bob"), r.vm.uiState.value.shown.map { it.connection.firstName })
-        r.vm.showMessaged(true)
+        r.vm.show(ConnectionsView.Messaged)
         val state = r.vm.uiState.value
         assertEquals(listOf("Hélène"), state.shown.map { it.connection.firstName })
         assertEquals(1 to 1, state.pendingCount to state.messagedCount)

@@ -29,6 +29,7 @@ import androidx.compose.ui.unit.dp
 import com.example.linkedinnewyearhelper.data.models.Connection
 import com.example.linkedinnewyearhelper.data.models.Language
 import com.example.linkedinnewyearhelper.view.uiState.ConnectionUiState
+import com.example.linkedinnewyearhelper.view.uiState.ConnectionsView
 import com.example.linkedinnewyearhelper.view.viewmodel.COUNTDOWN_MILLIS
 import java.time.Duration
 import java.time.Instant
@@ -42,17 +43,17 @@ internal fun ConnectionRow(
     row: ConnectionUiState,
     templateNames: List<String>,
     columnWidth: Dp,
-    messagedView: Boolean,
+    view: ConnectionsView,
     onCopy: (Connection, String, Language) -> Unit,
     onMarkPending: (Connection) -> Unit,
     onCancelCountdown: (Connection) -> Unit,
     onMarkMessaged: (Connection) -> Unit,
 ) {
-    val (connection, countdownStarted, blocked) = row
+    val (connection, countdownStarted, copyBlockedReasons) = row
     val uriHandler = LocalUriHandler.current
     Column(Modifier.padding(vertical = 2.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            if (messagedView) Checkbox(
+            if (view == ConnectionsView.Messaged) Checkbox(
                 checked = true,
                 onCheckedChange = { onMarkPending(connection) })
             // imports drop nameless rows, but a connections.csv saved before that can still hold some
@@ -78,7 +79,7 @@ internal fun ConnectionRow(
             templateNames.forEach { t ->
                 Row(Modifier.width(columnWidth)) {
                     Language.entries.forEach { lang ->
-                        val reason = blocked[t to lang]
+                        val reason = copyBlockedReasons[t to lang]
                         Hint(reason) {
                             TextButton(
                                 onClick = { onCopy(connection, t, lang) },
@@ -121,9 +122,9 @@ private val DATE = DateTimeFormatter.ofLocalizedDateTime(FormatStyle.MEDIUM)
 private fun PreviewRow(
     templateNames: List<String>,
     row: ConnectionUiState = ConnectionUiState(previewConnections[0]),
-    messagedView: Boolean = false,
+    view: ConnectionsView = ConnectionsView.Pending,
 ) = MaterialThemeOnGray {
-    ConnectionRow(row, templateNames, 110.dp, messagedView, { _, _, _ -> }, {}, {}, {})
+    ConnectionRow(row, templateNames, 110.dp, view, { _, _, _ -> }, {}, {}, {})
 }
 
 @Preview
@@ -133,7 +134,7 @@ private fun PreviewConnectionRowCountdown() = PreviewRow(previewTemplateNames.ta
 @Preview
 @Composable
 private fun PreviewConnectionRowMessaged() =
-    PreviewRow(previewTemplateNames.take(1), ConnectionUiState(previewMessaged[0]), messagedView = true)
+    PreviewRow(previewTemplateNames.take(1), ConnectionUiState(previewMessaged[0]), ConnectionsView.Messaged)
 
 @Preview
 @Composable

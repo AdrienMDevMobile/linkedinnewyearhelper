@@ -35,6 +35,7 @@ import com.example.linkedinnewyearhelper.data.models.Connection
 import com.example.linkedinnewyearhelper.data.models.Language
 import com.example.linkedinnewyearhelper.view.uiState.ConnectionUiState
 import com.example.linkedinnewyearhelper.view.uiState.ConnectionsUiState
+import com.example.linkedinnewyearhelper.view.uiState.ConnectionsView
 import com.example.linkedinnewyearhelper.view.viewmodel.ConnectionsViewModel
 import java.awt.Toolkit
 import java.awt.datatransfer.StringSelection
@@ -44,11 +45,16 @@ import java.awt.datatransfer.StringSelection
 fun ConnectionsScreen(viewModel: ConnectionsViewModel, onReset: () -> Unit) {
     val state by viewModel.uiState.collectAsState()
     LaunchedEffect(viewModel) {
-        viewModel.copied.collect { Toolkit.getDefaultToolkit().systemClipboard.setContents(StringSelection(it), null) }
+        viewModel.copied.collect {
+            Toolkit.getDefaultToolkit().systemClipboard.setContents(
+                StringSelection(it),
+                null
+            )
+        }
     }
     ConnectionsScreenUi(
         state,
-        onShowMessaged = viewModel::showMessaged,
+        onShow = viewModel::show,
         onSortAlphabetically = viewModel::sortAlphabetically,
         onReset = onReset,
         onCopy = viewModel::copy,
@@ -61,7 +67,7 @@ fun ConnectionsScreen(viewModel: ConnectionsViewModel, onReset: () -> Unit) {
 @Composable
 fun ConnectionsScreenUi(
     state: ConnectionsUiState,
-    onShowMessaged: (Boolean) -> Unit,
+    onShow: (ConnectionsView) -> Unit,
     onSortAlphabetically: (Boolean) -> Unit,
     onReset: () -> Unit,
     onCopy: (Connection, String, Language) -> Unit,
@@ -71,19 +77,21 @@ fun ConnectionsScreenUi(
 ) {
     Column {
         Row(Modifier.padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                if (state.messagedView) "Messaged (${state.messagedCount})" else "Pending (${state.pendingCount})",
-                fontWeight = FontWeight.Bold
-            )
-            TextButton(onClick = { onShowMessaged(!state.messagedView) }) {
-                Text(if (state.messagedView) "Pending (${state.pendingCount})" else "Messaged (${state.messagedCount})")
+            val label = { v: ConnectionsView ->
+                when (v) {
+                    ConnectionsView.Pending -> "Pending (${state.pendingCount})"
+                    ConnectionsView.Messaged -> "Messaged (${state.messagedCount})"
+                }
             }
+            val other = if (state.view == ConnectionsView.Pending) ConnectionsView.Messaged else ConnectionsView.Pending
+            Text(label(state.view), fontWeight = FontWeight.Bold)
+            TextButton(onClick = { onShow(other) }) { Text(label(other)) }
             Box(Modifier.weight(1f))
-            if (!state.messagedView) SingleChoiceSegmentedButtonRow {
+            if (state.view == ConnectionsView.Pending) SingleChoiceSegmentedButtonRow {
                 listOf(
                     "Alphabetical" to true,
                     "Export order" to false
-                ).forEachIndexed { i, (label, value) ->
+                ).forEachIndexed { i, [label, value] ->
                     SegmentedButton(
                         state.alphabetical == value,
                         { onSortAlphabetically(value) },
@@ -121,14 +129,14 @@ fun ConnectionsScreenUi(
                     LazyColumn(contentPadding = PaddingValues(bottom = 64.dp)) {
                         items(state.shown, key = { it.connection.id }) { row ->
                             ConnectionRow(
-                                row,
-                                templates,
-                                columnWidth,
-                                state.messagedView,
-                                onCopy,
-                                onMarkPending,
-                                onCancelCountdown,
-                                onMarkMessaged,
+                                row = row,
+                                templateNames = templates,
+                                columnWidth = columnWidth,
+                                view = state.view,
+                                onCopy = onCopy,
+                                onMarkPending = onMarkPending,
+                                onCancelCountdown = onCancelCountdown,
+                                onMarkMessaged = onMarkMessaged,
                             )
                         }
                     }
@@ -169,7 +177,7 @@ private fun PreviewConnectionScreenFilled() = PreviewScreen(
 @Composable
 private fun PreviewConnectionScreenMessaged() = PreviewScreen(
     ConnectionsUiState(
-        messagedView = true,
+        view = ConnectionsView.Messaged,
         shown = previewMessaged.map(::ConnectionUiState),
         pendingCount = 7,
         messagedCount = previewMessaged.size,
