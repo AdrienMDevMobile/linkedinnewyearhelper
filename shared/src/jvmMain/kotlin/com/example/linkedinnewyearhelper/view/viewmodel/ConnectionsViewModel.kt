@@ -11,6 +11,8 @@ import com.example.linkedinnewyearhelper.data.fillMessage
 import com.example.linkedinnewyearhelper.data.messaged
 import com.example.linkedinnewyearhelper.data.messagedWithin
 import com.example.linkedinnewyearhelper.data.pending
+import com.example.linkedinnewyearhelper.view.uiState.ConnectionUiState
+import com.example.linkedinnewyearhelper.view.uiState.ConnectionsUiState
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -32,23 +34,6 @@ import java.time.Instant
 
 /** How long after a copy a Pending Connection is marked Messaged, unless cancelled. */
 const val COUNTDOWN_MILLIS = 3_000L
-
-data class ConnectionsUiState(
-    val messagedView: Boolean = false,
-    val alphabetical: Boolean = true, // default on every launch
-    /** The Connections of the current view, in display order. */
-    val shown: List<Connection> = emptyList(),
-    val pendingCount: Int = 0,
-    val messagedCount: Int = 0,
-    /** One copy column per Message Template, by name. */
-    val templateNames: List<String> = emptyList(),
-    /** Shown Connection id to (template name, language) to why that copy is blocked; absent means it can be copied. */
-    val blocked: Map<Int, Map<Pair<String, Language>, String>> = emptyMap(),
-    /** Running Messaged countdowns: Connection id to when it started. */
-    val countdowns: Map<Int, Instant> = emptyMap(),
-    val sentLastDay: Int = 0,
-    val sentLastWeek: Int = 0,
-)
 
 class ConnectionsViewModel(
     private val connections: ConnectionRepository,
@@ -77,17 +62,19 @@ class ConnectionsViewModel(
             ConnectionsUiState(
                 messagedView = opts.messagedView,
                 alphabetical = opts.alphabetical,
-                shown = shown,
+                shown = shown.map { c ->
+                    ConnectionUiState(
+                        connection = c,
+                        countdownStarted = running[c.id],
+                        copyBlockedReasons = buildMap {
+                            for (t in temps) for (lang in Language.entries)
+                                copyBlockedReason(c, t, lang)?.let { put(t.name to lang, it) }
+                        },
+                    )
+                },
                 pendingCount = list.size - messagedCount,
                 messagedCount = messagedCount,
                 templateNames = temps.map { it.name },
-                blocked = shown.associate { c ->
-                    c.id to buildMap {
-                        for (t in temps) for (lang in Language.entries)
-                            copyBlockedReason(c, t, lang)?.let { put(t.name to lang, it) }
-                    }
-                },
-                countdowns = running,
                 sentLastDay = messagedWithin(list, Duration.ofHours(24), now),
                 sentLastWeek = messagedWithin(list, Duration.ofDays(7), now),
             )

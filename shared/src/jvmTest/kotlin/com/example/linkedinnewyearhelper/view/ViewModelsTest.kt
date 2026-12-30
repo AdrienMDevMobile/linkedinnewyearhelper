@@ -45,6 +45,8 @@ class ViewModelsTest {
     private class Ready(val connections: ConnectionRepository, val vm: ConnectionsViewModel, val copied: List<String>) {
         fun person(i: Int) = connections.connections.value[i]
         fun copyEn(i: Int) = vm.copy(person(i), "Clients", Language.EN)
+        /** Running countdowns of the shown lines: Connection id to when it started. */
+        fun countdowns() = vm.uiState.value.shown.mapNotNull { r -> r.countdownStarted?.let { r.connection.id to it } }.toMap()
     }
 
     /** Imported, with a "Clients" template whose EN version works for everyone. */
@@ -71,11 +73,11 @@ class ViewModelsTest {
         val r = ready("Hi {firstName} from {company}")
 
         assertEquals(mapOf(("Clients" to Language.EN) to "Missing company", ("Clients" to Language.FR) to "No FR version"),
-            r.vm.uiState.value.blocked[r.person(1).id])
+            r.vm.uiState.value.shown.single { it.connection.id == r.person(1).id }.copyBlockedReasons)
         r.copyEn(1)
 
         assertTrue(r.copied.isEmpty())
-        assertTrue(r.vm.uiState.value.countdowns.isEmpty())
+        assertTrue(r.countdowns().isEmpty())
     }
 
     @Test
@@ -84,11 +86,11 @@ class ViewModelsTest {
         r.copyEn(0)
 
         advanceTimeBy(COUNTDOWN_MILLIS - 1)
-        assertEquals(setOf(0), r.vm.uiState.value.countdowns.keys)
+        assertEquals(setOf(0), r.countdowns().keys)
         assertNull(r.person(0).messagedAt)
 
         advanceTimeBy(2)
-        assertTrue(r.vm.uiState.value.countdowns.isEmpty())
+        assertTrue(r.countdowns().isEmpty())
         assertEquals(listOf(now, null), marks())
     }
 
@@ -120,7 +122,7 @@ class ViewModelsTest {
 
         r.copyEn(0)
         assertEquals(listOf("Happy New Year Hélène"), r.copied)
-        assertTrue(r.vm.uiState.value.countdowns.isEmpty())
+        assertTrue(r.countdowns().isEmpty())
 
         r.vm.markPending(r.person(0))
         assertEquals(listOf(null, null), marks())
@@ -131,10 +133,10 @@ class ViewModelsTest {
         val r = ready()
         r.vm.markMessaged(r.person(0))
 
-        assertEquals(listOf("Bob"), r.vm.uiState.value.shown.map { it.firstName })
+        assertEquals(listOf("Bob"), r.vm.uiState.value.shown.map { it.connection.firstName })
         r.vm.showMessaged(true)
         val state = r.vm.uiState.value
-        assertEquals(listOf("Hélène"), state.shown.map { it.firstName })
+        assertEquals(listOf("Hélène"), state.shown.map { it.connection.firstName })
         assertEquals(1 to 1, state.pendingCount to state.messagedCount)
         assertEquals(1 to 1, state.sentLastDay to state.sentLastWeek)
     }
@@ -150,7 +152,7 @@ class ViewModelsTest {
         advanceTimeBy(COUNTDOWN_MILLIS + 1)
 
         assertEquals(listOf(null, null), marks())
-        assertTrue(r.vm.uiState.value.countdowns.isEmpty())
+        assertTrue(r.countdowns().isEmpty())
         assertEquals(listOf("Clients"), templates().templates.value.map { it.name })
         assertEquals(Notice("All Connections are Pending again", isError = false), helper.uiState.value.notice)
     }

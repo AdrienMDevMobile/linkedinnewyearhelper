@@ -28,6 +28,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.example.linkedinnewyearhelper.data.models.Connection
 import com.example.linkedinnewyearhelper.data.models.Language
+import com.example.linkedinnewyearhelper.view.uiState.ConnectionUiState
 import com.example.linkedinnewyearhelper.view.viewmodel.COUNTDOWN_MILLIS
 import java.time.Duration
 import java.time.Instant
@@ -38,18 +39,16 @@ import kotlin.collections.forEach
 
 @Composable
 internal fun ConnectionRow(
-    connection: Connection,
+    row: ConnectionUiState,
     templateNames: List<String>,
     columnWidth: Dp,
     messagedView: Boolean,
-    countdownStarted: Instant?,
-    /** (template name, language) to why that copy is blocked; absent means it can be copied. */
-    blocked: Map<Pair<String, Language>, String>,
     onCopy: (Connection, String, Language) -> Unit,
     onMarkPending: (Connection) -> Unit,
     onCancelCountdown: (Connection) -> Unit,
     onMarkMessaged: (Connection) -> Unit,
 ) {
+    val (connection, countdownStarted, blocked) = row
     val uriHandler = LocalUriHandler.current
     Column(Modifier.padding(vertical = 2.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -121,27 +120,25 @@ private val DATE = DateTimeFormatter.ofLocalizedDateTime(FormatStyle.MEDIUM)
 @Composable
 private fun PreviewRow(
     templateNames: List<String>,
-    c: Connection = previewConnections[0],
+    row: ConnectionUiState = ConnectionUiState(previewConnections[0]),
     messagedView: Boolean = false,
-    countdownStarted: Instant? = null,
-    blocked: Map<Pair<String, Language>, String> = emptyMap(),
 ) = MaterialThemeOnGray {
-    ConnectionRow(c, templateNames, 110.dp, messagedView, countdownStarted, blocked, { _, _, _ -> }, {}, {}, {})
+    ConnectionRow(row, templateNames, 110.dp, messagedView, { _, _, _ -> }, {}, {}, {})
 }
 
 @Preview
 @Composable
-private fun PreviewConnectionRowCountdown() = PreviewRow(previewTemplateNames.take(1), countdownStarted = Instant.now())
+private fun PreviewConnectionRowCountdown() = PreviewRow(previewTemplateNames.take(1), ConnectionUiState(previewConnections[0], countdownStarted = Instant.now()))
 
 @Preview
 @Composable
 private fun PreviewConnectionRowMessaged() =
-    PreviewRow(previewTemplateNames.take(1), c = previewMessaged[0], messagedView = true)
+    PreviewRow(previewTemplateNames.take(1), ConnectionUiState(previewMessaged[0]), messagedView = true)
 
 @Preview
 @Composable
 private fun PreviewConnectionRowNoName() =
-    PreviewRow(previewTemplateNames.take(1), c = Connection(4, "", "", "", "", null))
+    PreviewRow(previewTemplateNames.take(1), ConnectionUiState(Connection(4, "", "", "", "", null)))
 
 @Preview
 @Composable
@@ -154,4 +151,10 @@ private fun PreviewConnectionRowWithThreeTemplates() = PreviewRow(previewTemplat
 @Preview
 @Composable
 private fun PreviewConnectionRowWithOneTemplateDisabled() =
-    PreviewRow(previewTemplateNames.take(1), blocked = Language.entries.associate { ("New year" to it) to "Missing company" })
+    PreviewRow(
+        previewTemplateNames.take(1),
+        ConnectionUiState(
+            previewConnections[0],
+            copyBlockedReasons = Language.entries.associate { ("New year" to it) to "Missing company" },
+        ),
+    )

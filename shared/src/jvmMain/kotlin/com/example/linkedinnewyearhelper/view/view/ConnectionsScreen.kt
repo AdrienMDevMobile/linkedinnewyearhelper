@@ -33,7 +33,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.min
 import com.example.linkedinnewyearhelper.data.models.Connection
 import com.example.linkedinnewyearhelper.data.models.Language
-import com.example.linkedinnewyearhelper.view.viewmodel.ConnectionsUiState
+import com.example.linkedinnewyearhelper.view.uiState.ConnectionUiState
+import com.example.linkedinnewyearhelper.view.uiState.ConnectionsUiState
 import com.example.linkedinnewyearhelper.view.viewmodel.ConnectionsViewModel
 import java.awt.Toolkit
 import java.awt.datatransfer.StringSelection
@@ -118,14 +119,12 @@ fun ConnectionsScreenUi(
                     HorizontalDivider()
                     // bottom padding lets the last row scroll above the floating send counter
                     LazyColumn(contentPadding = PaddingValues(bottom = 64.dp)) {
-                        items(state.shown, key = { it.id }) { c ->
+                        items(state.shown, key = { it.connection.id }) { row ->
                             ConnectionRow(
-                                c,
+                                row,
                                 templates,
                                 columnWidth,
                                 state.messagedView,
-                                state.countdowns[c.id],
-                                state.blocked[c.id].orEmpty(),
                                 onCopy,
                                 onMarkPending,
                                 onCancelCountdown,
@@ -157,7 +156,7 @@ private fun PreviewConnectionScreenEmpty() = PreviewScreen(ConnectionsUiState())
 @Composable
 private fun PreviewConnectionScreenFilled() = PreviewScreen(
     ConnectionsUiState(
-        shown = previewConnections,
+        shown = previewConnections.map(::ConnectionUiState),
         pendingCount = previewConnections.size,
         messagedCount = 12,
         templateNames = previewTemplateNames,
@@ -171,7 +170,7 @@ private fun PreviewConnectionScreenFilled() = PreviewScreen(
 private fun PreviewConnectionScreenMessaged() = PreviewScreen(
     ConnectionsUiState(
         messagedView = true,
-        shown = previewMessaged,
+        shown = previewMessaged.map(::ConnectionUiState),
         pendingCount = 7,
         messagedCount = previewMessaged.size,
         templateNames = previewTemplateNames,
