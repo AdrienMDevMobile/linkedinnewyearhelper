@@ -1,6 +1,6 @@
 @file:OptIn(ExperimentalMaterial3Api::class)
 
-package com.example.linkedinnewyearhelper.view
+package com.example.linkedinnewyearhelper.view.view
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -34,14 +34,43 @@ import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
-import com.example.linkedinnewyearhelper.data.Language
-import com.example.linkedinnewyearhelper.data.MAX_TEMPLATES
-import com.example.linkedinnewyearhelper.data.PLACEHOLDERS
+import com.example.linkedinnewyearhelper.data.models.Language
+import com.example.linkedinnewyearhelper.data.models.MAX_TEMPLATES
+import com.example.linkedinnewyearhelper.data.models.PLACEHOLDERS
+import com.example.linkedinnewyearhelper.view.viewmodel.TemplatesUiState
+import com.example.linkedinnewyearhelper.view.viewmodel.TemplatesViewModel
 
 /** The Message Template tab: the list of Message Templates and the editor of the selected one. */
 @Composable
 fun TemplatesScreen(viewModel: TemplatesViewModel) {
     val state by viewModel.uiState.collectAsState()
+    TemplatesScreenUi(
+        state,
+        onSelect = viewModel::select,
+        onAdd = viewModel::add,
+        onEditName = viewModel::editName,
+        onCommitName = viewModel::commitName,
+        onAskDelete = viewModel::askDelete,
+        onSelectLanguage = viewModel::selectLanguage,
+        onSetText = viewModel::setText,
+        onDelete = viewModel::delete,
+        onCancelDelete = viewModel::cancelDelete,
+    )
+}
+
+@Composable
+fun TemplatesScreenUi(
+    state: TemplatesUiState,
+    onSelect: (String) -> Unit,
+    onAdd: () -> Unit,
+    onEditName: (String) -> Unit,
+    onCommitName: () -> Unit,
+    onAskDelete: () -> Unit,
+    onSelectLanguage: (Language) -> Unit,
+    onSetText: (String) -> Unit,
+    onDelete: () -> Unit,
+    onCancelDelete: () -> Unit,
+) {
     val template = state.selected
 
     Column(Modifier.padding(top = 8.dp)) {
@@ -50,12 +79,12 @@ fun TemplatesScreen(viewModel: TemplatesViewModel) {
                 t.name,
                 Modifier.fillMaxWidth()
                     .background(if (t.name == template?.name) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surface)
-                    .clickable { viewModel.select(t.name) }
+                    .clickable { onSelect(t.name) }
                     .padding(8.dp),
             )
         }
         Hint(if (state.canAdd) null else "You can have at most $MAX_TEMPLATES Message Templates") {
-            TextButton(enabled = state.canAdd, onClick = viewModel::add) { Text("+ Add") }
+            TextButton(enabled = state.canAdd, onClick = onAdd) { Text("+ Add") }
         }
         if (template == null) return@Column
         HorizontalDivider()
@@ -65,25 +94,25 @@ fun TemplatesScreen(viewModel: TemplatesViewModel) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             OutlinedTextField(
                 value = name,
-                onValueChange = { name = it; viewModel.editName(it) },
+                onValueChange = { name = it; onEditName(it) },
                 label = { Text("Name") },
                 isError = state.nameError != null,
                 supportingText = { state.nameError?.let { Text(it) } },
                 singleLine = true,
-                keyboardActions = KeyboardActions(onDone = { viewModel.commitName() }),
-                modifier = Modifier.weight(1f).onFocusChanged { if (!it.isFocused) viewModel.commitName() },
+                keyboardActions = KeyboardActions(onDone = { onCommitName() }),
+                modifier = Modifier.weight(1f).onFocusChanged { if (!it.isFocused) onCommitName() },
             )
-            TextButton(onClick = viewModel::askDelete) { Text("Delete") }
+            TextButton(onClick = onAskDelete) { Text("Delete") }
         }
 
         PrimaryTabRow(selectedTabIndex = state.language.ordinal) {
-            Language.entries.forEach { lang -> Tab(state.language == lang, onClick = { viewModel.selectLanguage(lang) }, text = { Text(lang.name) }) }
+            Language.entries.forEach { lang -> Tab(state.language == lang, onClick = { onSelectLanguage(lang) }, text = { Text(lang.name) }) }
         }
         val saved = template.versions[state.language].orEmpty()
         var value by remember(template.name, state.language) { mutableStateOf(TextFieldValue(saved, TextRange(saved.length))) }
         var everFocused by remember(template.name, state.language) { mutableStateOf(false) }
         fun edit(new: TextFieldValue) {
-            if (new.text != value.text) viewModel.setText(new.text) // not on cursor-only moves
+            if (new.text != value.text) onSetText(new.text) // not on cursor-only moves
             value = new
         }
         Row(Modifier.padding(vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -111,10 +140,14 @@ fun TemplatesScreen(viewModel: TemplatesViewModel) {
     }
 
     if (state.confirmDelete) AlertDialog(
-        onDismissRequest = viewModel::cancelDelete,
+        onDismissRequest = onCancelDelete,
         title = { Text("Delete ${template?.name}?") },
         text = { Text("Its EN and FR versions are deleted from the data folder.") },
-        confirmButton = { TextButton(onClick = viewModel::delete) { Text("Delete") } },
-        dismissButton = { TextButton(onClick = viewModel::cancelDelete) { Text("Cancel") } },
+        confirmButton = { TextButton(onClick = onDelete) { Text("Delete") } },
+        dismissButton = { TextButton(onClick = onCancelDelete) { Text("Cancel") } },
     )
 }
+
+
+private fun PreviewTemplateScreenEmpty(){}
+private fun PreviewTemplateScreenFilled(){}

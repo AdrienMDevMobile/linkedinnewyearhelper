@@ -4,11 +4,19 @@ package com.example.linkedinnewyearhelper.view
 
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import com.example.linkedinnewyearhelper.data.FakeClipboard
-import com.example.linkedinnewyearhelper.data.FileConnectionRepository
-import com.example.linkedinnewyearhelper.data.FileTemplateRepository
-import com.example.linkedinnewyearhelper.data.Language
-import com.example.linkedinnewyearhelper.data.MessageTemplate
+import com.example.linkedinnewyearhelper.data.ConnectionRepository
+import com.example.linkedinnewyearhelper.data.FileConnectionDataSource
+import com.example.linkedinnewyearhelper.data.FileTemplateDataSource
+import com.example.linkedinnewyearhelper.data.TemplateRepository
+import com.example.linkedinnewyearhelper.data.models.Language
+import com.example.linkedinnewyearhelper.data.models.MessageTemplate
 import com.example.linkedinnewyearhelper.data.exportFile
+import com.example.linkedinnewyearhelper.view.viewmodel.COUNTDOWN_MILLIS
+import com.example.linkedinnewyearhelper.view.viewmodel.ConnectionsViewModel
+import com.example.linkedinnewyearhelper.view.viewmodel.HelperViewModel
+import com.example.linkedinnewyearhelper.view.viewmodel.Notice
+import com.example.linkedinnewyearhelper.view.viewmodel.ResetDialog
+import com.example.linkedinnewyearhelper.view.viewmodel.TemplatesViewModel
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -31,11 +39,11 @@ class ViewModelsTest {
 
     private fun TestScope.unconfined() = UnconfinedTestDispatcher(testScheduler)
     private fun TestScope.vmScope() = CoroutineScope(backgroundScope.coroutineContext + unconfined())
-    private fun TestScope.connections() = FileConnectionRepository(dir, unconfined())
-    private fun TestScope.templates() = FileTemplateRepository(dir, unconfined())
+    private fun TestScope.connections() = ConnectionRepository(FileConnectionDataSource(dir, unconfined()))
+    private fun TestScope.templates() = TemplateRepository(FileTemplateDataSource(dir, unconfined()))
     private fun TestScope.marks() = connections().connections.value.map { it.messagedAt }
 
-    private class Ready(val connections: FileConnectionRepository, val vm: ConnectionsViewModel, val template: MessageTemplate) {
+    private class Ready(val connections: ConnectionRepository, val vm: ConnectionsViewModel, val template: MessageTemplate) {
         fun person(i: Int) = connections.connections.value[i]
         fun copyEn(i: Int) = vm.copy(person(i), template, Language.EN)
     }
@@ -89,7 +97,7 @@ class ViewModelsTest {
         r.copyEn(1)
 
         r.vm.cancelCountdown(r.person(0))
-        r.vm.validateNow(r.person(1))
+        r.vm.markMessaged(r.person(1))
         advanceTimeBy(COUNTDOWN_MILLIS + 1)
 
         assertEquals(listOf(null, now), marks())
@@ -106,20 +114,20 @@ class ViewModelsTest {
     @Test
     fun `copying an already Messaged Connection copies without a countdown, and unticking makes it Pending`() = runTest {
         val r = ready()
-        r.vm.setMessaged(r.person(0), true)
+        r.vm.markMessaged(r.person(0))
 
         r.copyEn(0)
         assertEquals("Happy New Year Hélène", clipboard.text)
         assertTrue(r.vm.uiState.value.countdowns.isEmpty())
 
-        r.vm.setMessaged(r.person(0), false)
+        r.vm.markPending(r.person(0))
         assertEquals(listOf(null, null), marks())
     }
 
     @Test
     fun `the Connections tab shows Pending or Messaged with their counts`() = runTest {
         val r = ready()
-        r.vm.setMessaged(r.person(0), true)
+        r.vm.markMessaged(r.person(0))
 
         assertEquals(listOf("Bob"), r.vm.uiState.value.shown.map { it.firstName })
         r.vm.showMessaged(true)
@@ -133,7 +141,7 @@ class ViewModelsTest {
     fun `Reset clears every Messaged mark, keeps Message Templates and stops running countdowns`() = runTest {
         val r = ready()
         val helper = HelperViewModel(r.connections, vmScope())
-        r.vm.setMessaged(r.person(1), true)
+        r.vm.markMessaged(r.person(1))
         r.copyEn(0)
 
         helper.clearMarks()
@@ -149,7 +157,7 @@ class ViewModelsTest {
     fun `Reset with a new export replaces all Connections, and an invalid one changes nothing and shows why`() = runTest {
         val r = ready()
         val helper = HelperViewModel(r.connections, vmScope())
-        r.vm.setMessaged(r.person(0), true)
+        r.vm.markMessaged(r.person(0))
 
         helper.import(exportFile(dir, "not,an,export\n"))
         assertTrue(helper.uiState.value.notice!!.isError)

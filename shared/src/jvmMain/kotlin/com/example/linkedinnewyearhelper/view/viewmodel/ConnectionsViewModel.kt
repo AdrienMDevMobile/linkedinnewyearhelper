@@ -1,12 +1,12 @@
-package com.example.linkedinnewyearhelper.view
+package com.example.linkedinnewyearhelper.view.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.linkedinnewyearhelper.data.Clipboard
-import com.example.linkedinnewyearhelper.data.Connection
 import com.example.linkedinnewyearhelper.data.ConnectionRepository
-import com.example.linkedinnewyearhelper.data.Language
-import com.example.linkedinnewyearhelper.data.MessageTemplate
+import com.example.linkedinnewyearhelper.data.models.Connection
+import com.example.linkedinnewyearhelper.data.models.Language
+import com.example.linkedinnewyearhelper.data.models.MessageTemplate
 import com.example.linkedinnewyearhelper.data.TemplateRepository
 import com.example.linkedinnewyearhelper.data.copyBlockedReason
 import com.example.linkedinnewyearhelper.data.fillMessage
@@ -100,7 +100,7 @@ class ConnectionsViewModel(
             // the mark is only saved when the countdown ends, so quitting mid-countdown marks nothing
             jobs[id] = viewModelScope.launch {
                 delay(COUNTDOWN_MILLIS)
-                setMessaged(connection, true)
+                markMessaged(connection)
             }
             countdowns.update { it + (id to clock()) }
         }
@@ -111,11 +111,13 @@ class ConnectionsViewModel(
         countdowns.update { it - connection.id }
     }
 
-    fun validateNow(connection: Connection) = setMessaged(connection, true)
+    /** Marks [connection] Messaged now; also ends any running countdown for it. */
+    fun markMessaged(connection: Connection) = setMark(connection, clock())
 
-    /** Sets or clears the Messaged mark by hand; also ends any running countdown for it. */
-    fun setMessaged(connection: Connection, messaged: Boolean) {
-        val at = if (messaged) clock() else null
+    /** Clears [connection]'s Messaged mark: it is Pending again. */
+    fun markPending(connection: Connection) = setMark(connection, null)
+
+    private fun setMark(connection: Connection, at: Instant?) {
         // a finishing countdown cancels its own job here: the save is launched apart so it still runs
         cancelCountdown(connection)
         viewModelScope.launch { connections.setMessaged(connection, at) }

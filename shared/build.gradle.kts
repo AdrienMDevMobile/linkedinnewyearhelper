@@ -13,6 +13,7 @@ kotlin {
             implementation(libs.compose.foundation)
             implementation(libs.compose.material3)
             implementation(libs.compose.ui)
+            implementation(libs.compose.components.resources)
             implementation(libs.androidx.lifecycle.viewmodelCompose)
             implementation(libs.kotlinx.coroutinesCore)
             implementation(libs.commons.csv)
@@ -23,3 +24,6 @@ kotlin {
         }
     }
 }
+
+// "auto" only checks commonMain's implementation/api for components-resources; this module keeps everything in jvmMain (ADR 0001)
+compose.resources { generateResClass = always }

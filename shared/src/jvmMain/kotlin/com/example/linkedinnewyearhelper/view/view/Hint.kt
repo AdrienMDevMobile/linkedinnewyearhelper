@@ -1,6 +1,6 @@
 @file:OptIn(ExperimentalFoundationApi::class)
 
-package com.example.linkedinnewyearhelper.view
+package com.example.linkedinnewyearhelper.view.view
 
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.TooltipArea
@@ -22,3 +22,5 @@ internal fun Hint(text: String?, modifier: Modifier = Modifier, content: @Compos
         modifier = modifier,
     ) { content() }
 }
+
+private fun PreviewHint(){}

@@ -1,13 +1,13 @@
-package com.example.linkedinnewyearhelper.view
+package com.example.linkedinnewyearhelper.view.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.linkedinnewyearhelper.data.Connection
 import com.example.linkedinnewyearhelper.data.ConnectionRepository
-import com.example.linkedinnewyearhelper.data.Language
-import com.example.linkedinnewyearhelper.data.MAX_TEMPLATES
-import com.example.linkedinnewyearhelper.data.MessageTemplate
 import com.example.linkedinnewyearhelper.data.TemplateRepository
+import com.example.linkedinnewyearhelper.data.models.Connection
+import com.example.linkedinnewyearhelper.data.models.Language
+import com.example.linkedinnewyearhelper.data.models.MAX_TEMPLATES
+import com.example.linkedinnewyearhelper.data.models.MessageTemplate
 import com.example.linkedinnewyearhelper.data.fillMessage
 import com.example.linkedinnewyearhelper.data.nameError
 import com.example.linkedinnewyearhelper.data.unknownPlaceholders

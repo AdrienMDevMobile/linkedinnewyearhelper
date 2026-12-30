@@ -1,0 +1,4 @@
+<resources>
+    <string name="send_counter_hint">We advise against sending more than 20–30 messages/day and 100–150 messages/week, to avoid getting blocked.</string>
+    <string name="send_counter">Sent: %1$d in 24 h · %2$d in 7 days</string>
+</resources>

@@ -1,4 +1,4 @@
-package com.example.linkedinnewyearhelper.view
+package com.example.linkedinnewyearhelper.view.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -74,7 +74,7 @@ class HelperViewModel(
     fun clearMarks() {
         closeReset()
         viewModelScope.launch {
-            connections.clearMarks()
+            connections.clearMarkedFlags()
             local.update { it.copy(notice = Notice("All Connections are Pending again", isError = false)) }
         }
     }
