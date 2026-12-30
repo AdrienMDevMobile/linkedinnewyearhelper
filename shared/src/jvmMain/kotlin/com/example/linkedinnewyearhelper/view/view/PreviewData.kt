@@ -28,7 +28,7 @@ internal val previewTemplates = listOf(
     MessageTemplate("Short", mapOf(Language.FR to "Bonne année !")),
 )
 
-internal val noBlock: (Connection, MessageTemplate, Language) -> String? = { _, _, _ -> null }
+internal val previewTemplateNames = previewTemplates.map { it.name }
 
 @Composable
 internal fun MaterialThemeOnGray(content: @Composable () -> Unit) = MaterialTheme {

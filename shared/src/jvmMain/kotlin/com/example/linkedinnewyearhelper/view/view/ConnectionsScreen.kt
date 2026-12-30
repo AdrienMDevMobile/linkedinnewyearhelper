@@ -21,6 +21,7 @@ import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -32,20 +33,23 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.min
 import com.example.linkedinnewyearhelper.data.models.Connection
 import com.example.linkedinnewyearhelper.data.models.Language
-import com.example.linkedinnewyearhelper.data.models.MessageTemplate
 import com.example.linkedinnewyearhelper.view.viewmodel.ConnectionsUiState
 import com.example.linkedinnewyearhelper.view.viewmodel.ConnectionsViewModel
+import java.awt.Toolkit
+import java.awt.datatransfer.StringSelection
 
 /** The Connections tab: Pending or Messaged list, one copy column per Message Template, and the send counter. */
 @Composable
 fun ConnectionsScreen(viewModel: ConnectionsViewModel, onReset: () -> Unit) {
     val state by viewModel.uiState.collectAsState()
+    LaunchedEffect(viewModel) {
+        viewModel.copied.collect { Toolkit.getDefaultToolkit().systemClipboard.setContents(StringSelection(it), null) }
+    }
     ConnectionsScreenUi(
         state,
         onShowMessaged = viewModel::showMessaged,
         onSortAlphabetically = viewModel::sortAlphabetically,
         onReset = onReset,
-        blockedReason = viewModel::blockedReason,
         onCopy = viewModel::copy,
         onMarkPending = viewModel::markPending,
         onCancelCountdown = viewModel::cancelCountdown,
@@ -59,8 +63,7 @@ fun ConnectionsScreenUi(
     onShowMessaged: (Boolean) -> Unit,
     onSortAlphabetically: (Boolean) -> Unit,
     onReset: () -> Unit,
-    blockedReason: (Connection, MessageTemplate, Language) -> String?,
-    onCopy: (Connection, MessageTemplate, Language) -> Unit,
+    onCopy: (Connection, String, Language) -> Unit,
     onMarkPending: (Connection) -> Unit,
     onCancelCountdown: (Connection) -> Unit,
     onMarkMessaged: (Connection) -> Unit,
@@ -91,7 +94,7 @@ fun ConnectionsScreenUi(
         }
         Box(Modifier.fillMaxSize()) {
             BoxWithConstraints {
-                val templates = state.templates
+                val templates = state.templateNames
                 // copy columns shrink as templates are added; the name column takes the rest
                 val columnWidth =
                     if (templates.isEmpty()) 0.dp else min(110.dp, maxWidth * 0.6f / templates.size)
@@ -100,11 +103,11 @@ fun ConnectionsScreenUi(
                         Text("Connection", Modifier.weight(1f), fontWeight = FontWeight.Bold)
                         templates.forEach { t ->
                             Hint(
-                                t.name,
+                                t,
                                 Modifier.width(columnWidth)
                             ) {
                                 Text(
-                                    t.name,
+                                    t,
                                     maxLines = 3,
                                     overflow = TextOverflow.Ellipsis,
                                     fontWeight = FontWeight.Bold
@@ -122,7 +125,7 @@ fun ConnectionsScreenUi(
                                 columnWidth,
                                 state.messagedView,
                                 state.countdowns[c.id],
-                                blockedReason,
+                                state.blocked[c.id].orEmpty(),
                                 onCopy,
                                 onMarkPending,
                                 onCancelCountdown,
@@ -143,7 +146,7 @@ fun ConnectionsScreenUi(
 
 @Composable
 private fun PreviewScreen(state: ConnectionsUiState) = MaterialThemeOnGray {
-    ConnectionsScreenUi(state, {}, {}, {}, noBlock, { _, _, _ -> }, {}, {}, {})
+    ConnectionsScreenUi(state, {}, {}, {}, { _, _, _ -> }, {}, {}, {})
 }
 
 @Preview
@@ -157,7 +160,7 @@ private fun PreviewConnectionScreenFilled() = PreviewScreen(
         shown = previewConnections,
         pendingCount = previewConnections.size,
         messagedCount = 12,
-        templates = previewTemplates,
+        templateNames = previewTemplateNames,
         sentLastDay = 4,
         sentLastWeek = 12,
     )
@@ -171,7 +174,7 @@ private fun PreviewConnectionScreenMessaged() = PreviewScreen(
         shown = previewMessaged,
         pendingCount = 7,
         messagedCount = previewMessaged.size,
-        templates = previewTemplates,
+        templateNames = previewTemplateNames,
         sentLastDay = 3,
         sentLastWeek = 3,
     )

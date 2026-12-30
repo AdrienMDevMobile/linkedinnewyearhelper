@@ -3,13 +3,11 @@
 package com.example.linkedinnewyearhelper.view
 
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import com.example.linkedinnewyearhelper.data.FakeClipboard
 import com.example.linkedinnewyearhelper.data.ConnectionRepository
 import com.example.linkedinnewyearhelper.data.FileConnectionDataSource
 import com.example.linkedinnewyearhelper.data.FileTemplateDataSource
 import com.example.linkedinnewyearhelper.data.TemplateRepository
 import com.example.linkedinnewyearhelper.data.models.Language
-import com.example.linkedinnewyearhelper.data.models.MessageTemplate
 import com.example.linkedinnewyearhelper.data.exportFile
 import com.example.linkedinnewyearhelper.view.viewmodel.COUNTDOWN_MILLIS
 import com.example.linkedinnewyearhelper.view.viewmodel.ConnectionsViewModel
@@ -18,6 +16,8 @@ import com.example.linkedinnewyearhelper.view.viewmodel.Notice
 import com.example.linkedinnewyearhelper.view.viewmodel.ResetDialog
 import com.example.linkedinnewyearhelper.view.viewmodel.TemplatesViewModel
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.toList
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.advanceTimeBy
@@ -34,7 +34,6 @@ import kotlin.test.assertTrue
 /** ViewModels on real file repositories in a temp folder; a new repository on the same folder is a reload. */
 class ViewModelsTest {
     private val dir: File = Files.createTempDirectory("lnyh").toFile()
-    private val clipboard = FakeClipboard()
     private val now = Instant.parse("2027-01-01T10:00:00Z")
 
     private fun TestScope.unconfined() = UnconfinedTestDispatcher(testScheduler)
@@ -43,17 +42,19 @@ class ViewModelsTest {
     private fun TestScope.templates() = TemplateRepository(FileTemplateDataSource(dir, unconfined()))
     private fun TestScope.marks() = connections().connections.value.map { it.messagedAt }
 
-    private class Ready(val connections: ConnectionRepository, val vm: ConnectionsViewModel, val template: MessageTemplate) {
+    private class Ready(val connections: ConnectionRepository, val vm: ConnectionsViewModel, val copied: List<String>) {
         fun person(i: Int) = connections.connections.value[i]
-        fun copyEn(i: Int) = vm.copy(person(i), template, Language.EN)
+        fun copyEn(i: Int) = vm.copy(person(i), "Clients", Language.EN)
     }
 
     /** Imported, with a "Clients" template whose EN version works for everyone. */
     private suspend fun TestScope.ready(text: String = "Happy New Year {firstName}"): Ready {
         val connections = connections().apply { import(exportFile(dir)) }
         val templates = templates().apply { create("Clients"); setText("Clients", Language.EN, text) }
-        val vm = ConnectionsViewModel(connections, templates, clipboard, vmScope(), clock = { now })
-        return Ready(connections, vm, templates.templates.value.single())
+        val vm = ConnectionsViewModel(connections, templates, vmScope(), clock = { now })
+        val copied = mutableListOf<String>()
+        backgroundScope.launch(unconfined()) { vm.copied.toList(copied) }
+        return Ready(connections, vm, copied)
     }
 
     @Test
@@ -62,17 +63,18 @@ class ViewModelsTest {
 
         r.copyEn(0)
 
-        assertEquals("Happy New Year Hélène Martin at Acme, Inc!", clipboard.text)
+        assertEquals(listOf("Happy New Year Hélène Martin at Acme, Inc!"), r.copied)
     }
 
     @Test
     fun `a blocked copy copies nothing and starts no countdown`() = runTest {
         val r = ready("Hi {firstName} from {company}")
 
-        assertEquals("Missing company", r.vm.blockedReason(r.person(1), r.template, Language.EN))
+        assertEquals(mapOf(("Clients" to Language.EN) to "Missing company", ("Clients" to Language.FR) to "No FR version"),
+            r.vm.uiState.value.blocked[r.person(1).id])
         r.copyEn(1)
 
-        assertNull(clipboard.text)
+        assertTrue(r.copied.isEmpty())
         assertTrue(r.vm.uiState.value.countdowns.isEmpty())
     }
 
@@ -101,7 +103,7 @@ class ViewModelsTest {
         advanceTimeBy(COUNTDOWN_MILLIS + 1)
 
         assertEquals(listOf(null, now), marks())
-        assertEquals("Happy New Year Bob", clipboard.text)
+        assertEquals("Happy New Year Bob", r.copied.last())
     }
 
     @Test
@@ -117,7 +119,7 @@ class ViewModelsTest {
         r.vm.markMessaged(r.person(0))
 
         r.copyEn(0)
-        assertEquals("Happy New Year Hélène", clipboard.text)
+        assertEquals(listOf("Happy New Year Hélène"), r.copied)
         assertTrue(r.vm.uiState.value.countdowns.isEmpty())
 
         r.vm.markPending(r.person(0))

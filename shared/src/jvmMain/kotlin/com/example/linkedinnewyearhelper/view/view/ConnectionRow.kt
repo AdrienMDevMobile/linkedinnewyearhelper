@@ -28,7 +28,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.example.linkedinnewyearhelper.data.models.Connection
 import com.example.linkedinnewyearhelper.data.models.Language
-import com.example.linkedinnewyearhelper.data.models.MessageTemplate
 import com.example.linkedinnewyearhelper.view.viewmodel.COUNTDOWN_MILLIS
 import java.time.Duration
 import java.time.Instant
@@ -39,13 +38,14 @@ import kotlin.collections.forEach
 
 @Composable
 internal fun ConnectionRow(
-    c: Connection,
-    templates: List<MessageTemplate>,
+    connection: Connection,
+    templateNames: List<String>,
     columnWidth: Dp,
     messagedView: Boolean,
     countdownStarted: Instant?,
-    blockedReason: (Connection, MessageTemplate, Language) -> String?,
-    onCopy: (Connection, MessageTemplate, Language) -> Unit,
+    /** (template name, language) to why that copy is blocked; absent means it can be copied. */
+    blocked: Map<Pair<String, Language>, String>,
+    onCopy: (Connection, String, Language) -> Unit,
     onMarkPending: (Connection) -> Unit,
     onCancelCountdown: (Connection) -> Unit,
     onMarkMessaged: (Connection) -> Unit,
@@ -55,35 +55,35 @@ internal fun ConnectionRow(
         Row(verticalAlignment = Alignment.CenterVertically) {
             if (messagedView) Checkbox(
                 checked = true,
-                onCheckedChange = { onMarkPending(c) })
+                onCheckedChange = { onMarkPending(connection) })
             // imports drop nameless rows, but a connections.csv saved before that can still hold some
             val label =
-                listOf("${c.firstName} ${c.lastName}".trim(), c.company).filter { it.isNotBlank() }
+                listOf("${connection.firstName} ${connection.lastName}".trim(), connection.company).filter { it.isNotBlank() }
                     .joinToString(" · ")
                     .ifEmpty { "(no name in the Connections Export)" }
             Column(Modifier.weight(1f)) {
-                if (c.url.isBlank()) Text(label)
+                if (connection.url.isBlank()) Text(label)
                 else Text(
                     label,
                     color = MaterialTheme.colorScheme.primary,
                     textDecoration = TextDecoration.Underline,
-                    modifier = Modifier.clickable { uriHandler.openUri(c.url) },
+                    modifier = Modifier.clickable { uriHandler.openUri(connection.url) },
                 )
-                c.messagedAt?.let {
+                connection.messagedAt?.let {
                     Text(
                         "Messaged " + DATE.format(it.atZone(ZoneId.systemDefault())),
                         style = MaterialTheme.typography.bodySmall
                     )
                 }
             }
-            templates.forEach { t ->
+            templateNames.forEach { t ->
                 Row(Modifier.width(columnWidth)) {
                     Language.entries.forEach { lang ->
-                        val blocked = blockedReason(c, t, lang)
-                        Hint(blocked) {
+                        val reason = blocked[t to lang]
+                        Hint(reason) {
                             TextButton(
-                                onClick = { onCopy(c, t, lang) },
-                                enabled = blocked == null,
+                                onClick = { onCopy(connection, t, lang) },
+                                enabled = reason == null,
                                 contentPadding = PaddingValues(4.dp),
                                 modifier = Modifier.defaultMinSize(
                                     minWidth = 1.dp,
@@ -109,8 +109,8 @@ internal fun ConnectionRow(
                     progress = { progress.coerceIn(0f, 1f) },
                     modifier = Modifier.weight(1f)
                 )
-                TextButton(onClick = { onCancelCountdown(c) }) { Text("Cancel") }
-                TextButton(onClick = { onMarkMessaged(c) }) { Text("Validate now") }
+                TextButton(onClick = { onCancelCountdown(connection) }) { Text("Cancel") }
+                TextButton(onClick = { onMarkMessaged(connection) }) { Text("Validate now") }
             }
         }
     }
@@ -120,38 +120,38 @@ private val DATE = DateTimeFormatter.ofLocalizedDateTime(FormatStyle.MEDIUM)
 
 @Composable
 private fun PreviewRow(
-    templates: List<MessageTemplate>,
+    templateNames: List<String>,
     c: Connection = previewConnections[0],
     messagedView: Boolean = false,
     countdownStarted: Instant? = null,
-    blockedReason: (Connection, MessageTemplate, Language) -> String? = noBlock,
+    blocked: Map<Pair<String, Language>, String> = emptyMap(),
 ) = MaterialThemeOnGray {
-    ConnectionRow(c, templates, 110.dp, messagedView, countdownStarted, blockedReason, { _, _, _ -> }, {}, {}, {})
+    ConnectionRow(c, templateNames, 110.dp, messagedView, countdownStarted, blocked, { _, _, _ -> }, {}, {}, {})
 }
 
 @Preview
 @Composable
-private fun PreviewConnectionRowCountdown() = PreviewRow(previewTemplates.take(1), countdownStarted = Instant.now())
+private fun PreviewConnectionRowCountdown() = PreviewRow(previewTemplateNames.take(1), countdownStarted = Instant.now())
 
 @Preview
 @Composable
 private fun PreviewConnectionRowMessaged() =
-    PreviewRow(previewTemplates.take(1), c = previewMessaged[0], messagedView = true)
+    PreviewRow(previewTemplateNames.take(1), c = previewMessaged[0], messagedView = true)
 
 @Preview
 @Composable
 private fun PreviewConnectionRowNoName() =
-    PreviewRow(previewTemplates.take(1), c = Connection(4, "", "", "", "", null))
+    PreviewRow(previewTemplateNames.take(1), c = Connection(4, "", "", "", "", null))
 
 @Preview
 @Composable
-private fun PreviewConnectionRowWithOneTemplate() = PreviewRow(previewTemplates.take(1))
+private fun PreviewConnectionRowWithOneTemplate() = PreviewRow(previewTemplateNames.take(1))
 
 @Preview
 @Composable
-private fun PreviewConnectionRowWithThreeTemplates() = PreviewRow(previewTemplates)
+private fun PreviewConnectionRowWithThreeTemplates() = PreviewRow(previewTemplateNames)
 
 @Preview
 @Composable
 private fun PreviewConnectionRowWithOneTemplateDisabled() =
-    PreviewRow(previewTemplates.take(1)) { _, _, _ -> "Already copied" }
+    PreviewRow(previewTemplateNames.take(1), blocked = Language.entries.associate { ("New year" to it) to "Missing company" })

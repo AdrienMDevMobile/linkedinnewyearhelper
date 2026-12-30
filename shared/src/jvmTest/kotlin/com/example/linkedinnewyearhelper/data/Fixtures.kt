@@ -19,8 +19,3 @@ Bob,Zoë,https://www.linkedin.com/in/bob,bob@x.com,,Dev,02 Jan 2024
 /** A Connections Export file next to (not inside) the data folder [dataDir]. */
 fun exportFile(dataDir: File, text: String = EXPORT) =
     File(dataDir.parentFile, "Connections-${System.nanoTime()}.csv").apply { writeText(text) }
-
-class FakeClipboard : Clipboard {
-    var text: String? = null
-    override fun put(text: String) { this.text = text }
-}
