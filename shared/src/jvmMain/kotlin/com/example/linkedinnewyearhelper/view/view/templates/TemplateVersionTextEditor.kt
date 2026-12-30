@@ -1,4 +1,4 @@
-package com.example.linkedinnewyearhelper.view.view
+package com.example.linkedinnewyearhelper.view.view.templates
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -22,6 +22,8 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.linkedinnewyearhelper.data.models.Language
 import com.example.linkedinnewyearhelper.data.models.PLACEHOLDERS
+import com.example.linkedinnewyearhelper.view.view.shared.MaterialThemeOnGray
+import com.example.linkedinnewyearhelper.view.view.shared.previewTemplates
 import linkedinnewyearhelper.shared.generated.resources.Res
 import linkedinnewyearhelper.shared.generated.resources.templates_version
 import org.jetbrains.compose.resources.stringResource
@@ -59,7 +61,11 @@ internal fun TemplateVersionTextEditor(templateName: String, language: Language,
 @Preview
 @Composable
 private fun PreviewTemplateVersionTextEditor() = MaterialThemeOnGray {
-    TemplateVersionTextEditor(previewTemplates[0].name, Language.EN, previewTemplates[0].versions.getValue(Language.EN), {})
+    TemplateVersionTextEditor(
+        previewTemplates[0].name,
+        Language.EN,
+        previewTemplates[0].versions.getValue(Language.EN),
+        {})
 }
 
 @Preview

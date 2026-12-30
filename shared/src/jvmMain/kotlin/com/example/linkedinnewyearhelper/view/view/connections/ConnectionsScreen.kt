@@ -1,6 +1,6 @@
 @file:OptIn(ExperimentalMaterial3Api::class)
 
-package com.example.linkedinnewyearhelper.view.view
+package com.example.linkedinnewyearhelper.view.view.connections
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -26,6 +26,10 @@ import com.example.linkedinnewyearhelper.data.models.Language
 import com.example.linkedinnewyearhelper.view.uiState.ConnectionUiState
 import com.example.linkedinnewyearhelper.view.uiState.ConnectionsUiState
 import com.example.linkedinnewyearhelper.view.uiState.ConnectionsView
+import com.example.linkedinnewyearhelper.view.view.shared.MaterialThemeOnGray
+import com.example.linkedinnewyearhelper.view.view.shared.previewConnections
+import com.example.linkedinnewyearhelper.view.view.shared.previewMessaged
+import com.example.linkedinnewyearhelper.view.view.shared.previewTemplateNames
 import com.example.linkedinnewyearhelper.view.viewmodel.ConnectionsViewModel
 import java.awt.Toolkit
 import java.awt.datatransfer.StringSelection
@@ -82,7 +86,10 @@ fun ConnectionsScreenUi(
             Text(label(state.view), fontWeight = FontWeight.Bold)
             TextButton(onClick = { onShow(other) }) { Text(label(other)) }
             Box(Modifier.weight(1f))
-            if (state.view == ConnectionsView.Pending) SortToggle(state.alphabetical, onSortAlphabetically)
+            if (state.view == ConnectionsView.Pending) SortToggle(
+                state.alphabetical,
+                onSortAlphabetically
+            )
             OutlinedButton(onClick = onReset, Modifier.padding(start = 8.dp)) { Text("Reset") }
         }
         Box(Modifier.fillMaxSize()) {
@@ -106,9 +113,10 @@ fun ConnectionsScreenUi(
 }
 
 @Composable
-private fun PreviewScreen(state: ConnectionsUiState) = MaterialThemeOnGray {
-    ConnectionsScreenUi(state, {}, {}, {}, { _, _, _ -> }, {}, {}, {}, {})
-}
+private fun PreviewScreen(state: ConnectionsUiState) =
+    MaterialThemeOnGray {
+        ConnectionsScreenUi(state, {}, {}, {}, { _, _, _ -> }, {}, {}, {}, {})
+    }
 
 @Preview
 @Composable

@@ -1,6 +1,6 @@
 @file:OptIn(ExperimentalMaterial3Api::class)
 
-package com.example.linkedinnewyearhelper.view.view
+package com.example.linkedinnewyearhelper.view.view.templates
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -29,6 +29,9 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.linkedinnewyearhelper.data.models.Language
 import com.example.linkedinnewyearhelper.data.models.MessageTemplate
+import com.example.linkedinnewyearhelper.view.view.shared.MaterialThemeOnGray
+import com.example.linkedinnewyearhelper.view.view.shared.previewConnections
+import com.example.linkedinnewyearhelper.view.view.shared.previewTemplates
 import com.example.linkedinnewyearhelper.view.viewmodel.TemplatesUiState
 import com.example.linkedinnewyearhelper.view.viewmodel.TemplatesViewModel
 import linkedinnewyearhelper.shared.generated.resources.Res
@@ -79,7 +82,6 @@ fun TemplatesScreenUi(
         if (template == null) return@Column
         HorizontalDivider()
 
-        // text fields keep their own buffer: they must be updated synchronously, and the uiState arrives a frame later
         var name by remember(template.name) { mutableStateOf(template.name) }
         Row(verticalAlignment = Alignment.CenterVertically) {
             OutlinedTextField(
@@ -98,10 +100,15 @@ fun TemplatesScreenUi(
         PrimaryTabRow(selectedTabIndex = state.language.ordinal) {
             Language.entries.forEach { lang -> Tab(state.language == lang, onClick = { onSelectLanguage(lang) }, text = { Text(lang.name) }) }
         }
-        TemplateVersionTextEditor(template.name, state.language, template.versions[state.language].orEmpty(), onSetText)
+        TemplateVersionTextEditor(
+            template.name,
+            state.language,
+            template.versions[state.language].orEmpty(),
+            onSetText
+        )
         if (state.unknownPlaceholders.isNotEmpty()) Text(stringResource(Res.string.templates_unknown_placeholder, state.unknownPlaceholders.joinToString()), color = MaterialTheme.colorScheme.error)
         if (template.versions.isEmpty()) Text(stringResource(Res.string.templates_no_version), color = MaterialTheme.colorScheme.error)
-        state.preview?.let { (c, message) ->
+        state.preview?.let { [c, message] ->
             Text(stringResource(Res.string.templates_preview_for, c.firstName, c.lastName), Modifier.padding(top = 8.dp), fontWeight = FontWeight.Bold)
             Text(message)
         }
@@ -117,9 +124,10 @@ fun TemplatesScreenUi(
 }
 
 @Composable
-private fun PreviewScreen(state: TemplatesUiState) = MaterialThemeOnGray {
-    TemplatesScreenUi(state, {}, {}, {}, {}, {}, {}, {}, {}, {})
-}
+private fun PreviewScreen(state: TemplatesUiState) =
+    MaterialThemeOnGray {
+        TemplatesScreenUi(state, {}, {}, {}, {}, {}, {}, {}, {}, {})
+    }
 
 @Preview
 @Composable

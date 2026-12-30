@@ -1,4 +1,4 @@
-package com.example.linkedinnewyearhelper.view.view
+package com.example.linkedinnewyearhelper.view.view.connections
 
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
@@ -8,6 +8,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.example.linkedinnewyearhelper.view.view.shared.Hint
+import com.example.linkedinnewyearhelper.view.view.shared.MaterialThemeOnGray
 import linkedinnewyearhelper.shared.generated.resources.Res
 import linkedinnewyearhelper.shared.generated.resources.send_counter
 import linkedinnewyearhelper.shared.generated.resources.send_counter_hint

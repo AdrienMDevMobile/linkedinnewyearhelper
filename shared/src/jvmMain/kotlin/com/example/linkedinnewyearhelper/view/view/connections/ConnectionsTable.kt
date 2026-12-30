@@ -1,4 +1,4 @@
-package com.example.linkedinnewyearhelper.view.view
+package com.example.linkedinnewyearhelper.view.view.connections
 
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -21,6 +21,11 @@ import com.example.linkedinnewyearhelper.data.models.Connection
 import com.example.linkedinnewyearhelper.data.models.Language
 import com.example.linkedinnewyearhelper.view.uiState.ConnectionUiState
 import com.example.linkedinnewyearhelper.view.uiState.ConnectionsView
+import com.example.linkedinnewyearhelper.view.view.shared.Hint
+import com.example.linkedinnewyearhelper.view.view.shared.MaterialThemeOnGray
+import com.example.linkedinnewyearhelper.view.view.shared.previewConnections
+import com.example.linkedinnewyearhelper.view.view.shared.previewMessaged
+import com.example.linkedinnewyearhelper.view.view.shared.previewTemplateNames
 
 @Composable
 internal fun ConnectionsTable(

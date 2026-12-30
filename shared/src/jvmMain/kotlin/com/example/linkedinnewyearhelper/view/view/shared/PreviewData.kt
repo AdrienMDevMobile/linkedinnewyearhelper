@@ -1,4 +1,4 @@
-package com.example.linkedinnewyearhelper.view.view
+package com.example.linkedinnewyearhelper.view.view.shared
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box

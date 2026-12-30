@@ -1,4 +1,4 @@
-package com.example.linkedinnewyearhelper.view.view
+package com.example.linkedinnewyearhelper.view.view.templates
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -14,6 +14,9 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.linkedinnewyearhelper.data.models.MAX_TEMPLATES
 import com.example.linkedinnewyearhelper.data.models.MessageTemplate
+import com.example.linkedinnewyearhelper.view.view.shared.Hint
+import com.example.linkedinnewyearhelper.view.view.shared.MaterialThemeOnGray
+import com.example.linkedinnewyearhelper.view.view.shared.previewTemplates
 import linkedinnewyearhelper.shared.generated.resources.Res
 import linkedinnewyearhelper.shared.generated.resources.templates_add
 import linkedinnewyearhelper.shared.generated.resources.templates_max
@@ -38,25 +41,41 @@ internal fun TemplateList(
             )
         }
         Hint(if (canAdd) null else stringResource(Res.string.templates_max, MAX_TEMPLATES)) {
-            TextButton(enabled = canAdd, onClick = onAdd) { Text(stringResource(Res.string.templates_add)) }
+            TextButton(
+                enabled = canAdd,
+                onClick = onAdd
+            ) { Text(stringResource(Res.string.templates_add)) }
         }
     }
 }
 
 @Preview
 @Composable
-private fun PreviewTemplateList() = MaterialThemeOnGray {
-    TemplateList(previewTemplates, previewTemplates[0].name, canAdd = true, {}, {})
-}
+private fun PreviewTemplateList() =
+    MaterialThemeOnGray {
+        TemplateList(
+            previewTemplates,
+            previewTemplates[0].name,
+            canAdd = true,
+            {},
+            {})
+    }
 
 @Preview
 @Composable
-private fun PreviewTemplateListEmpty() = MaterialThemeOnGray {
-    TemplateList(emptyList(), null, canAdd = true, {}, {})
-}
+private fun PreviewTemplateListEmpty() =
+    MaterialThemeOnGray {
+        TemplateList(emptyList(), null, canAdd = true, {}, {})
+    }
 
 @Preview
 @Composable
-private fun PreviewTemplateListCannotAdd() = MaterialThemeOnGray {
-    TemplateList(previewTemplates, previewTemplates[0].name, canAdd = false, {}, {})
-}
+private fun PreviewTemplateListCannotAdd() =
+    MaterialThemeOnGray {
+        TemplateList(
+            previewTemplates,
+            previewTemplates[0].name,
+            canAdd = false,
+            {},
+            {})
+    }

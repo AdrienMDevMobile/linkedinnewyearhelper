@@ -1,4 +1,4 @@
-package com.example.linkedinnewyearhelper.view.view
+package com.example.linkedinnewyearhelper.view.view.connections
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
@@ -22,6 +22,11 @@ import com.example.linkedinnewyearhelper.data.models.Connection
 import com.example.linkedinnewyearhelper.data.models.Language
 import com.example.linkedinnewyearhelper.view.uiState.ConnectionUiState
 import com.example.linkedinnewyearhelper.view.uiState.ConnectionsView
+import com.example.linkedinnewyearhelper.view.view.shared.Hint
+import com.example.linkedinnewyearhelper.view.view.shared.MaterialThemeOnGray
+import com.example.linkedinnewyearhelper.view.view.shared.previewConnections
+import com.example.linkedinnewyearhelper.view.view.shared.previewMessaged
+import com.example.linkedinnewyearhelper.view.view.shared.previewTemplateNames
 import linkedinnewyearhelper.shared.generated.resources.Res
 import linkedinnewyearhelper.shared.generated.resources.messaged_at
 import org.jetbrains.compose.resources.stringResource
@@ -87,7 +92,10 @@ internal fun ConnectionRow(
             }
         }
         countdownStarted?.let { started ->
-            Countdown(started, { onCancelCountdown(connection) }, { onMarkMessaged(connection) })
+            Countdown(
+                started,
+                { onCancelCountdown(connection) },
+                { onMarkMessaged(connection) })
         }
     }
 }
@@ -105,12 +113,16 @@ private fun PreviewRow(
 
 @Preview
 @Composable
-private fun PreviewConnectionRowCountdown() = PreviewRow(previewTemplateNames.take(1), ConnectionUiState(previewConnections[0], countdownStarted = Instant.now()))
+private fun PreviewConnectionRowCountdown() = PreviewRow(
+    previewTemplateNames.take(1), ConnectionUiState(
+        previewConnections[0], countdownStarted = Instant.now()))
 
 @Preview
 @Composable
 private fun PreviewConnectionRowMessaged() =
-    PreviewRow(previewTemplateNames.take(1), ConnectionUiState(previewMessaged[0]), ConnectionsView.Messaged)
+    PreviewRow(
+        previewTemplateNames.take(1), ConnectionUiState(
+            previewMessaged[0]), ConnectionsView.Messaged)
 
 @Preview
 @Composable

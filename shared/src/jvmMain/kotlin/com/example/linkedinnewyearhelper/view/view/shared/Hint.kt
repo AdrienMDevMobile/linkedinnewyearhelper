@@ -1,6 +1,6 @@
 @file:OptIn(ExperimentalFoundationApi::class)
 
-package com.example.linkedinnewyearhelper.view.view
+package com.example.linkedinnewyearhelper.view.view.shared
 
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.TooltipArea
@@ -27,5 +27,12 @@ internal fun Hint(text: String?, modifier: Modifier = Modifier, content: @Compos
 @Preview
 @Composable
 private fun MaterialHintOnGray() {
-    MaterialThemeOnGray { Hint("Shown on hover") { Text("Hover me", Modifier.padding(8.dp)) } }
+    MaterialThemeOnGray {
+        Hint("Shown on hover") {
+            Text(
+                "Hover me",
+                Modifier.padding(8.dp)
+            )
+        }
+    }
 }

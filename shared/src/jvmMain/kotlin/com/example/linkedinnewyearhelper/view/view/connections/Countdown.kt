@@ -1,4 +1,4 @@
-package com.example.linkedinnewyearhelper.view.view
+package com.example.linkedinnewyearhelper.view.view.connections
 
 import androidx.compose.foundation.layout.Row
 import androidx.compose.material3.LinearProgressIndicator

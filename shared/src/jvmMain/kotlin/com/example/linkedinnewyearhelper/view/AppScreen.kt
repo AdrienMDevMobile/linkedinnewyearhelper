@@ -22,8 +22,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import com.example.linkedinnewyearhelper.view.view.ConnectionsScreen
-import com.example.linkedinnewyearhelper.view.view.TemplatesScreen
+import com.example.linkedinnewyearhelper.view.view.connections.ConnectionsScreen
+import com.example.linkedinnewyearhelper.view.view.templates.TemplatesScreen
 import com.example.linkedinnewyearhelper.view.viewmodel.ConnectionsViewModel
 import com.example.linkedinnewyearhelper.view.viewmodel.HelperViewModel
 import com.example.linkedinnewyearhelper.view.viewmodel.ResetDialog
