@@ -1,0 +1,36 @@
+<resources>
+    <string name="cancel">Cancel</string>
+    <string name="send_counter_hint">We advise against sending more than 20–30 messages/day and 100–150 messages/week, to avoid getting blocked.</string>
+    <string name="send_counter">Sent: %1$d in 24 h · %2$d in 7 days</string>
+    <string name="messaged_at">Messaged %1$s</string>
+    <string name="connection_no_name">(no name in the Connections Export)</string>
+    <string name="connections_pending">Pending (%1$d)</string>
+    <string name="connections_messaged">Messaged (%1$d)</string>
+    <string name="connections_reset">Reset</string>
+    <string name="connections_column">Connection</string>
+    <string name="sort_alphabetical">Alphabetical</string>
+    <string name="sort_export_order">Export order</string>
+    <string name="countdown_validate">Validate now</string>
+    <string name="tab_templates">Message Template</string>
+    <string name="tab_connections">Connections</string>
+    <string name="open_data_folder">Open data folder</string>
+    <string name="dismiss">Dismiss</string>
+    <string name="import_export">Import Connections Export…</string>
+    <string name="import_drop_hint">or drop Connections.csv on this window</string>
+    <string name="reset_title">Reset the connection list?</string>
+    <string name="reset_text">Either replace all Connections with a new Connections Export, or keep them and clear the %1$d Messaged marks. Message Templates are kept.</string>
+    <string name="reset_choose_export">Choose new export…</string>
+    <string name="reset_clear_marks">Clear Messaged marks</string>
+    <string name="reset_dropped_text">Replace all %1$d Connections with those of %2$s? The %3$d Messaged marks are cleared. Message Templates are kept.</string>
+    <string name="reset_replace">Replace</string>
+    <string name="templates_max">You can have at most %1$d Message Templates</string>
+    <string name="templates_add">+ Add</string>
+    <string name="templates_name">Name</string>
+    <string name="templates_delete">Delete</string>
+    <string name="templates_version">%1$s version</string>
+    <string name="templates_unknown_placeholder">Unknown placeholder: %1$s</string>
+    <string name="templates_no_version">Write an EN or FR version to save this Message Template.</string>
+    <string name="templates_preview_for">Preview for %1$s %2$s</string>
+    <string name="templates_delete_title">Delete %1$s?</string>
+    <string name="templates_delete_text">Its EN and FR versions are deleted from the data folder.</string>
+</resources>
