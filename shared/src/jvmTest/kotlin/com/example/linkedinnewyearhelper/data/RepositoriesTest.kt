@@ -2,6 +2,8 @@
 
 package com.example.linkedinnewyearhelper.data
 
+import com.example.linkedinnewyearhelper.data.models.Language
+import com.example.linkedinnewyearhelper.data.models.MessageTemplate
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -18,8 +20,8 @@ class RepositoriesTest {
     private val dir: File = Files.createTempDirectory("lnyh").toFile()
     private val now = Instant.parse("2027-01-01T10:00:00Z")
 
-    private fun TestScope.connections() = FileConnectionRepository(dir, UnconfinedTestDispatcher(testScheduler))
-    private fun TestScope.templates() = FileTemplateRepository(dir, UnconfinedTestDispatcher(testScheduler))
+    private fun TestScope.connections() = ConnectionRepository(FileConnectionDataSource(dir, UnconfinedTestDispatcher(testScheduler)))
+    private fun TestScope.templates() = TemplateRepository(FileTemplateDataSource(dir, UnconfinedTestDispatcher(testScheduler)))
 
     @Test
     fun `imported Connections and their Messaged marks survive a reload`() = runTest {
@@ -57,7 +59,7 @@ class RepositoriesTest {
         val oldBob = repo.connections.value[1]
         repo.setMessaged(repo.connections.value[0], now)
 
-        repo.clearMarks()
+        repo.clearMarkedFlags()
         assertEquals(listOf(null, null), connections().connections.value.map { it.messagedAt })
 
         repo.import(exportFile(dir, "First Name,Last Name,URL\nAnn,A,u0\nCarla,Diaz,u1\n"))
