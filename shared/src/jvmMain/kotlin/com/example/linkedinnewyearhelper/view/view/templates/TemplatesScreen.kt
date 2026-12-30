@@ -5,12 +5,10 @@ package com.example.linkedinnewyearhelper.view.view.templates
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
@@ -18,12 +16,8 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -39,7 +33,6 @@ import linkedinnewyearhelper.shared.generated.resources.templates_cancel
 import linkedinnewyearhelper.shared.generated.resources.templates_delete
 import linkedinnewyearhelper.shared.generated.resources.templates_delete_text
 import linkedinnewyearhelper.shared.generated.resources.templates_delete_title
-import linkedinnewyearhelper.shared.generated.resources.templates_name
 import linkedinnewyearhelper.shared.generated.resources.templates_no_version
 import linkedinnewyearhelper.shared.generated.resources.templates_preview_for
 import linkedinnewyearhelper.shared.generated.resources.templates_unknown_placeholder
@@ -82,18 +75,8 @@ fun TemplatesScreenUi(
         if (template == null) return@Column
         HorizontalDivider()
 
-        var name by remember(template.name) { mutableStateOf(template.name) }
         Row(verticalAlignment = Alignment.CenterVertically) {
-            OutlinedTextField(
-                value = name,
-                onValueChange = { name = it; onEditName(it) },
-                label = { Text(stringResource(Res.string.templates_name)) },
-                isError = state.nameError != null,
-                supportingText = { state.nameError?.let { Text(it) } },
-                singleLine = true,
-                keyboardActions = KeyboardActions(onDone = { onCommitName() }),
-                modifier = Modifier.weight(1f).onFocusChanged { if (!it.isFocused) onCommitName() },
-            )
+            SetTemplateNameTextEdit(template.name, state.nameError, onEditName, onCommitName, Modifier.weight(1f))
             TextButton(onClick = onAskDelete) { Text(stringResource(Res.string.templates_delete)) }
         }
 
