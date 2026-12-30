@@ -1,4 +1,5 @@
 <resources>
     <string name="send_counter_hint">Nous vous déconseillons de faire plus de 20 à 30 messages/jour, et 100 à 150 messages/semaine, pour ne pas risquer d'être bloqué.</string>
     <string name="send_counter">Envoyés : %1$d en 24 h · %2$d en 7 jours</string>
+    <string name="messaged_at">Message envoyé le %1$s</string>
 </resources>
