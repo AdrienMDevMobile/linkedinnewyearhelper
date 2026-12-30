@@ -14,7 +14,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 
-/** Shows [text] on hover, or just [content] when [text] is null. Shared by the screens. */
 @Composable
 internal fun Hint(text: String?, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
     if (text == null) return Box(modifier) { content() }

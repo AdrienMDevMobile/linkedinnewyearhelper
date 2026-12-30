@@ -13,7 +13,6 @@ import com.example.linkedinnewyearhelper.data.models.Language
 import com.example.linkedinnewyearhelper.data.models.MessageTemplate
 import java.time.Instant
 
-/** Sample data shared by the @Preview functions of this package. */
 internal val previewConnections = listOf(
     Connection(1, "Ada", "Lovelace", "https://www.linkedin.com/in/ada", "Analytical Engines", null),
     Connection(2, "Alan", "Turing", "https://www.linkedin.com/in/alan", "Bletchley Park", null),

@@ -2,4 +2,15 @@
     <string name="send_counter_hint">We advise against sending more than 20–30 messages/day and 100–150 messages/week, to avoid getting blocked.</string>
     <string name="send_counter">Sent: %1$d in 24 h · %2$d in 7 days</string>
     <string name="messaged_at">Messaged %1$s</string>
+    <string name="templates_max">You can have at most %1$d Message Templates</string>
+    <string name="templates_add">+ Add</string>
+    <string name="templates_name">Name</string>
+    <string name="templates_delete">Delete</string>
+    <string name="templates_version">%1$s version</string>
+    <string name="templates_unknown_placeholder">Unknown placeholder: %1$s</string>
+    <string name="templates_no_version">Write an EN or FR version to save this Message Template.</string>
+    <string name="templates_preview_for">Preview for %1$s %2$s</string>
+    <string name="templates_delete_title">Delete %1$s?</string>
+    <string name="templates_delete_text">Its EN and FR versions are deleted from the data folder.</string>
+    <string name="templates_cancel">Cancel</string>
 </resources>
