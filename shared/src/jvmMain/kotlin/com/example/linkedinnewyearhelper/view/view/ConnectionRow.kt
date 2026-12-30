@@ -23,6 +23,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.example.linkedinnewyearhelper.data.models.Connection
@@ -117,6 +118,40 @@ internal fun ConnectionRow(
 
 private val DATE = DateTimeFormatter.ofLocalizedDateTime(FormatStyle.MEDIUM)
 
-private fun PreviewConnectionRowWithOneTemplate(){}
-private fun PreviewConnectionRowWithThreeTemplates(){}
-private fun PreviewConnectionRowWithOneTemplateDisabled(){}
+@Composable
+private fun PreviewRow(
+    templates: List<MessageTemplate>,
+    c: Connection = previewConnections[0],
+    messagedView: Boolean = false,
+    countdownStarted: Instant? = null,
+    blockedReason: (Connection, MessageTemplate, Language) -> String? = noBlock,
+) = MaterialThemeOnGray {
+    ConnectionRow(c, templates, 110.dp, messagedView, countdownStarted, blockedReason, { _, _, _ -> }, {}, {}, {})
+}
+
+@Preview
+@Composable
+private fun PreviewConnectionRowCountdown() = PreviewRow(previewTemplates.take(1), countdownStarted = Instant.now())
+
+@Preview
+@Composable
+private fun PreviewConnectionRowMessaged() =
+    PreviewRow(previewTemplates.take(1), c = previewMessaged[0], messagedView = true)
+
+@Preview
+@Composable
+private fun PreviewConnectionRowNoName() =
+    PreviewRow(previewTemplates.take(1), c = Connection(4, "", "", "", "", null))
+
+@Preview
+@Composable
+private fun PreviewConnectionRowWithOneTemplate() = PreviewRow(previewTemplates.take(1))
+
+@Preview
+@Composable
+private fun PreviewConnectionRowWithThreeTemplates() = PreviewRow(previewTemplates)
+
+@Preview
+@Composable
+private fun PreviewConnectionRowWithOneTemplateDisabled() =
+    PreviewRow(previewTemplates.take(1)) { _, _, _ -> "Already copied" }

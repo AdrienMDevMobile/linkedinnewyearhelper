@@ -27,6 +27,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.min
 import com.example.linkedinnewyearhelper.data.models.Connection
@@ -140,5 +141,38 @@ fun ConnectionsScreenUi(
     }
 }
 
-private fun PreviewConnectionScreenEmpty(){}
-private fun PreviewConnectionScreenFilled(){}
+@Composable
+private fun PreviewScreen(state: ConnectionsUiState) = MaterialThemeOnGray {
+    ConnectionsScreenUi(state, {}, {}, {}, noBlock, { _, _, _ -> }, {}, {}, {})
+}
+
+@Preview
+@Composable
+private fun PreviewConnectionScreenEmpty() = PreviewScreen(ConnectionsUiState())
+
+@Preview
+@Composable
+private fun PreviewConnectionScreenFilled() = PreviewScreen(
+    ConnectionsUiState(
+        shown = previewConnections,
+        pendingCount = previewConnections.size,
+        messagedCount = 12,
+        templates = previewTemplates,
+        sentLastDay = 4,
+        sentLastWeek = 12,
+    )
+)
+
+@Preview
+@Composable
+private fun PreviewConnectionScreenMessaged() = PreviewScreen(
+    ConnectionsUiState(
+        messagedView = true,
+        shown = previewMessaged,
+        pendingCount = 7,
+        messagedCount = previewMessaged.size,
+        templates = previewTemplates,
+        sentLastDay = 3,
+        sentLastWeek = 3,
+    )
+)

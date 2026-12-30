@@ -6,6 +6,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import linkedinnewyearhelper.shared.generated.resources.Res
 import linkedinnewyearhelper.shared.generated.resources.send_counter
@@ -29,6 +30,20 @@ internal fun SendCounter(day: Int, week: Int, modifier: Modifier) {
     }
 }
 
-private fun PreviewSendCounterZero(){}
-private fun PreviewSendCounterOne(){}
-private fun PreviewSendCounterMany(){}
+@Preview
+@Composable
+private fun MaterialSendCounterZeroOnGray() {
+    MaterialThemeOnGray { SendCounter(0, 0, Modifier) }
+}
+
+@Preview
+@Composable
+private fun MaterialSendCounterOneOnGray() {
+    MaterialThemeOnGray { SendCounter(1, 1, Modifier) }
+}
+
+@Preview
+@Composable
+private fun MaterialSendCounterManyOnGray() {
+    MaterialThemeOnGray { SendCounter(42, 180, Modifier) }
+}

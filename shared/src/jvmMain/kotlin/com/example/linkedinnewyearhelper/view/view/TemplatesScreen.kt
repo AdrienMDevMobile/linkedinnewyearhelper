@@ -33,9 +33,11 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.linkedinnewyearhelper.data.models.Language
 import com.example.linkedinnewyearhelper.data.models.MAX_TEMPLATES
+import com.example.linkedinnewyearhelper.data.models.MessageTemplate
 import com.example.linkedinnewyearhelper.data.models.PLACEHOLDERS
 import com.example.linkedinnewyearhelper.view.viewmodel.TemplatesUiState
 import com.example.linkedinnewyearhelper.view.viewmodel.TemplatesViewModel
@@ -148,6 +150,42 @@ fun TemplatesScreenUi(
     )
 }
 
+@Composable
+private fun PreviewScreen(state: TemplatesUiState) = MaterialThemeOnGray {
+    TemplatesScreenUi(state, {}, {}, {}, {}, {}, {}, {}, {}, {})
+}
 
-private fun PreviewTemplateScreenEmpty(){}
-private fun PreviewTemplateScreenFilled(){}
+@Preview
+@Composable
+private fun PreviewTemplateScreenEmpty() = PreviewScreen(TemplatesUiState())
+
+@Preview
+@Composable
+private fun PreviewTemplateScreenFilled() = PreviewScreen(filled)
+
+@Preview
+@Composable
+private fun PreviewTemplateScreenErrors() = PreviewScreen(
+    filled.copy(
+        selected = MessageTemplate("New year", emptyMap()),
+        nameError = "A Message Template with this name already exists",
+        unknownPlaceholders = setOf("{fistName}"),
+        text = "",
+    )
+)
+
+@Preview
+@Composable
+private fun PreviewTemplateScreenConfirmDelete() = PreviewScreen(filled.copy(confirmDelete = true))
+
+@Preview
+@Composable
+private fun PreviewTemplateScreenMaxTemplates() = PreviewScreen(filled.copy(canAdd = false))
+
+private val filled = TemplatesUiState(
+    templates = previewTemplates,
+    selected = previewTemplates[0],
+    draftName = previewTemplates[0].name,
+    text = previewTemplates[0].versions.getValue(Language.EN),
+    preview = previewConnections[0] to "Happy new year Ada!",
+)
