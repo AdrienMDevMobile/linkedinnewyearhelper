@@ -21,7 +21,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameMillis
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
@@ -45,12 +44,12 @@ internal fun ConnectionRow(
     columnWidth: Dp,
     view: ConnectionsView,
     onCopy: (Connection, String, Language) -> Unit,
+    onOpenProfile: (Connection) -> Unit,
     onMarkPending: (Connection) -> Unit,
     onCancelCountdown: (Connection) -> Unit,
     onMarkMessaged: (Connection) -> Unit,
 ) {
     val (connection, countdownStarted, copyBlockedReasons) = row
-    val uriHandler = LocalUriHandler.current
     Column(Modifier.padding(vertical = 2.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             if (view == ConnectionsView.Messaged) Checkbox(
@@ -67,7 +66,7 @@ internal fun ConnectionRow(
                     label,
                     color = MaterialTheme.colorScheme.primary,
                     textDecoration = TextDecoration.Underline,
-                    modifier = Modifier.clickable { uriHandler.openUri(connection.url) },
+                    modifier = Modifier.clickable { onOpenProfile(connection) },
                 )
                 connection.messagedAt?.let {
                     Text(
@@ -124,7 +123,7 @@ private fun PreviewRow(
     row: ConnectionUiState = ConnectionUiState(previewConnections[0]),
     view: ConnectionsView = ConnectionsView.Pending,
 ) = MaterialThemeOnGray {
-    ConnectionRow(row, templateNames, 110.dp, view, { _, _, _ -> }, {}, {}, {})
+    ConnectionRow(row, templateNames, 110.dp, view, { _, _, _ -> }, {}, {}, {}, {})
 }
 
 @Preview

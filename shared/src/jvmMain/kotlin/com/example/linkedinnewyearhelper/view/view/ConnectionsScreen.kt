@@ -26,6 +26,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
@@ -44,8 +45,12 @@ import java.awt.datatransfer.StringSelection
 @Composable
 fun ConnectionsScreen(viewModel: ConnectionsViewModel, onReset: () -> Unit) {
     val state by viewModel.uiState.collectAsState()
+    val uriHandler = LocalUriHandler.current
     LaunchedEffect(viewModel) {
-        viewModel.copied.collect {
+        viewModel.openedProfile.collect(uriHandler::openUri)
+    }
+    LaunchedEffect(viewModel) {
+        viewModel.copiedMessage.collect {
             Toolkit.getDefaultToolkit().systemClipboard.setContents(
                 StringSelection(it),
                 null
@@ -58,6 +63,7 @@ fun ConnectionsScreen(viewModel: ConnectionsViewModel, onReset: () -> Unit) {
         onSortAlphabetically = viewModel::sortAlphabetically,
         onReset = onReset,
         onCopy = viewModel::copy,
+        onOpenProfile = viewModel::openProfile,
         onMarkPending = viewModel::markPending,
         onCancelCountdown = viewModel::cancelCountdown,
         onMarkMessaged = viewModel::markMessaged,
@@ -71,6 +77,7 @@ fun ConnectionsScreenUi(
     onSortAlphabetically: (Boolean) -> Unit,
     onReset: () -> Unit,
     onCopy: (Connection, String, Language) -> Unit,
+    onOpenProfile: (Connection) -> Unit,
     onMarkPending: (Connection) -> Unit,
     onCancelCountdown: (Connection) -> Unit,
     onMarkMessaged: (Connection) -> Unit,
@@ -134,6 +141,7 @@ fun ConnectionsScreenUi(
                                 columnWidth = columnWidth,
                                 view = state.view,
                                 onCopy = onCopy,
+                                onOpenProfile = onOpenProfile,
                                 onMarkPending = onMarkPending,
                                 onCancelCountdown = onCancelCountdown,
                                 onMarkMessaged = onMarkMessaged,
@@ -153,7 +161,7 @@ fun ConnectionsScreenUi(
 
 @Composable
 private fun PreviewScreen(state: ConnectionsUiState) = MaterialThemeOnGray {
-    ConnectionsScreenUi(state, {}, {}, {}, { _, _, _ -> }, {}, {}, {})
+    ConnectionsScreenUi(state, {}, {}, {}, { _, _, _ -> }, {}, {}, {}, {})
 }
 
 @Preview

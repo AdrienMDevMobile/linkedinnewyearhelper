@@ -56,7 +56,7 @@ class ViewModelsTest {
         val templates = templates().apply { create("Clients"); setText("Clients", Language.EN, text) }
         val vm = ConnectionsViewModel(connections, templates, vmScope(), clock = { now })
         val copied = mutableListOf<String>()
-        backgroundScope.launch(unconfined()) { vm.copied.toList(copied) }
+        backgroundScope.launch(unconfined()) { vm.copiedMessage.toList(copied) }
         return Ready(connections, vm, copied)
     }
 

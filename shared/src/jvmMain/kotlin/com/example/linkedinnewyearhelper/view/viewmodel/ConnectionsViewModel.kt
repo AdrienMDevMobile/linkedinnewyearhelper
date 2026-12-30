@@ -48,9 +48,9 @@ class ConnectionsViewModel(
     private val countdowns = MutableStateFlow<Map<Int, Instant>>(emptyMap())
     private val jobs = mutableMapOf<Int, Job>()
     private val toCopy = Channel<String>(Channel.UNLIMITED)
-
-    /** One filled Message per accepted copy; the view puts it on the clipboard. */
-    val copied: Flow<String> = toCopy.receiveAsFlow()
+    val copiedMessage: Flow<String> = toCopy.receiveAsFlow()
+    private val toOpen = Channel<String>(Channel.UNLIMITED)
+    val openedProfile: Flow<String> = toOpen.receiveAsFlow()
 
     // the send counter's windows slide with time, so recount every minute even when nothing changes
     private val minutes = flow { while (true) { emit(Unit); delay(60_000) } }
@@ -92,7 +92,7 @@ class ConnectionsViewModel(
 
     fun sortAlphabetically(alphabetical: Boolean) = options.update { it.copy(alphabetical = alphabetical) }
 
-    /** Emits [connection]'s Message on [copied] and, if Pending, starts its Messaged countdown. Does nothing if blocked. */
+    /** Emits [connection]'s Message on [copiedMessage] and, if Pending, starts its Messaged countdown. Does nothing if blocked. */
     fun copy(connection: Connection, template: String, language: Language) {
         val t = templates.templates.value.find { it.name == template } ?: return
         if (copyBlockedReason(connection, t, language) != null) return
@@ -106,6 +106,11 @@ class ConnectionsViewModel(
             }
             countdowns.update { it + (id to clock()) }
         }
+    }
+
+    /** Emits [connection]'s profile URL on [openedProfile]. */
+    fun openProfile(connection: Connection) {
+        toOpen.trySend(connection.url)
     }
 
     fun cancelCountdown(connection: Connection) {
