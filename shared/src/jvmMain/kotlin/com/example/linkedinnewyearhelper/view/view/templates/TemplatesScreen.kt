@@ -5,7 +5,6 @@ package com.example.linkedinnewyearhelper.view.view.templates
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
@@ -29,10 +28,7 @@ import com.example.linkedinnewyearhelper.view.view.shared.previewTemplates
 import com.example.linkedinnewyearhelper.view.viewmodel.TemplatesUiState
 import com.example.linkedinnewyearhelper.view.viewmodel.TemplatesViewModel
 import linkedinnewyearhelper.shared.generated.resources.Res
-import linkedinnewyearhelper.shared.generated.resources.templates_cancel
 import linkedinnewyearhelper.shared.generated.resources.templates_delete
-import linkedinnewyearhelper.shared.generated.resources.templates_delete_text
-import linkedinnewyearhelper.shared.generated.resources.templates_delete_title
 import linkedinnewyearhelper.shared.generated.resources.templates_no_version
 import linkedinnewyearhelper.shared.generated.resources.templates_preview_for
 import linkedinnewyearhelper.shared.generated.resources.templates_unknown_placeholder
@@ -97,13 +93,7 @@ fun TemplatesScreenUi(
         }
     }
 
-    if (state.confirmDelete) AlertDialog(
-        onDismissRequest = onCancelDelete,
-        title = { Text(stringResource(Res.string.templates_delete_title, template?.name.orEmpty())) },
-        text = { Text(stringResource(Res.string.templates_delete_text)) },
-        confirmButton = { TextButton(onClick = onDelete) { Text(stringResource(Res.string.templates_delete)) } },
-        dismissButton = { TextButton(onClick = onCancelDelete) { Text(stringResource(Res.string.templates_cancel)) } },
-    )
+    if (state.confirmDelete) TemplateDeleteAlertDialog(template?.name.orEmpty(), onDelete, onCancelDelete)
 }
 
 @Composable
