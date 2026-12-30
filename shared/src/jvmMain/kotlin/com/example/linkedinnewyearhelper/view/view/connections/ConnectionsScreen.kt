@@ -54,7 +54,7 @@ fun ConnectionsScreen(viewModel: ConnectionsViewModel, onReset: () -> Unit) {
         onShow = viewModel::show,
         onSortAlphabetically = viewModel::sortAlphabetically,
         onReset = onReset,
-        onCopy = viewModel::copy,
+        onCopy = viewModel::copyMessage,
         onOpenProfile = viewModel::openProfile,
         onMarkPending = viewModel::markPending,
         onCancelCountdown = viewModel::cancelCountdown,

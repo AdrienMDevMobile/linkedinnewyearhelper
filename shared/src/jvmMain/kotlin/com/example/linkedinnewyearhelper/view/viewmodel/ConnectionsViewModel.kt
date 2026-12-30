@@ -32,6 +32,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.time.Duration
 import java.time.Instant
+import kotlin.time.Duration.Companion.milliseconds
 
 /** How long after a copy a Pending Connection is marked Messaged, unless cancelled. */
 const val COUNTDOWN_MILLIS = 3_000L
@@ -53,7 +54,7 @@ class ConnectionsViewModel(
     val openedProfile: Flow<String> = toOpen.receiveAsFlow()
 
     // the send counter's windows slide with time, so recount every minute even when nothing changes
-    private val minutes = flow { while (true) { emit(Unit); delay(60_000) } }
+    private val minutes = flow { while (true) { emit(Unit); delay(60_000.milliseconds) } }
 
     val uiState: StateFlow<ConnectionsUiState> =
         combine(connections.connections, templates.templates, options, countdowns, minutes) { list, temps, opts, running, _ ->
@@ -92,23 +93,25 @@ class ConnectionsViewModel(
 
     fun sortAlphabetically(alphabetical: Boolean) = options.update { it.copy(alphabetical = alphabetical) }
 
-    /** Emits [connection]'s Message on [copiedMessage] and, if Pending, starts its Messaged countdown. Does nothing if blocked. */
-    fun copy(connection: Connection, template: String, language: Language) {
+    fun copyMessage(connection: Connection, template: String, language: Language) {
         val t = templates.templates.value.find { it.name == template } ?: return
         if (copyBlockedReason(connection, t, language) != null) return
         toCopy.trySend(fillMessage(t.versions.getValue(language), connection))
         val id = connection.id
+        startCountdown(connection.id, connection)
+    }
+
+    private fun startCountdown(id: Int, connection: Connection){
         if (connection.messagedAt == null && id !in jobs) {
             // the mark is only saved when the countdown ends, so quitting mid-countdown marks nothing
             jobs[id] = viewModelScope.launch {
-                delay(COUNTDOWN_MILLIS)
+                delay(COUNTDOWN_MILLIS.milliseconds)
                 markMessaged(connection)
             }
             countdowns.update { it + (id to clock()) }
         }
     }
 
-    /** Emits [connection]'s profile URL on [openedProfile]. */
     fun openProfile(connection: Connection) {
         toOpen.trySend(connection.url)
     }
@@ -118,10 +121,8 @@ class ConnectionsViewModel(
         countdowns.update { it - connection.id }
     }
 
-    /** Marks [connection] Messaged now; also ends any running countdown for it. */
     fun markMessaged(connection: Connection) = setMark(connection, clock())
 
-    /** Clears [connection]'s Messaged mark: it is Pending again. */
     fun markPending(connection: Connection) = setMark(connection, null)
 
     private fun setMark(connection: Connection, at: Instant?) {

@@ -17,7 +17,7 @@ import linkedinnewyearhelper.shared.generated.resources.templates_name
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
-internal fun SetTemplateNameTextEdit(
+internal fun TemplateNameTextEdit(
     templateName: String,
     error: String?,
     onEditName: (String) -> Unit,
@@ -39,12 +39,12 @@ internal fun SetTemplateNameTextEdit(
 
 @Preview
 @Composable
-private fun PreviewSetTemplateNameTextEdit() = MaterialThemeOnGray {
-    SetTemplateNameTextEdit("New year", null, {}, {})
+private fun PreviewTemplateNameTextEdit() = MaterialThemeOnGray {
+    TemplateNameTextEdit("New year", null, {}, {})
 }
 
 @Preview
 @Composable
-private fun PreviewSetTemplateNameTextEditError() = MaterialThemeOnGray {
-    SetTemplateNameTextEdit("New year", "A Message Template with this name already exists", {}, {})
+private fun PreviewTemplateNameTextEditError() = MaterialThemeOnGray {
+    TemplateNameTextEdit("New year", "A Message Template with this name already exists", {}, {})
 }

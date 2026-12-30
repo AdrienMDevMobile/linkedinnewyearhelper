@@ -77,7 +77,7 @@ fun AppScreen(
     }
 
     when (val dialog = state.resetDialog) {
-        ResetDialog.Choose -> AlertDialog(
+        ResetDialog.Reset -> AlertDialog(
             onDismissRequest = helper::closeReset,
             title = { Text("Reset the connection list?") },
             text = { Text("Either replace all Connections with a new Connections Export, or keep them and clear the ${state.messagedCount} Messaged marks. Message Templates are kept.") },
@@ -87,7 +87,7 @@ fun AppScreen(
             },
             dismissButton = { TextButton(onClick = helper::closeReset) { Text("Cancel") } },
         )
-        is ResetDialog.Replace -> AlertDialog(
+        is ResetDialog.DroppedFile -> AlertDialog(
             onDismissRequest = helper::closeReset,
             title = { Text("Reset the connection list?") },
             text = { Text("Replace all ${state.connectionCount} Connections with those of ${dialog.file.name}? The ${state.messagedCount} Messaged marks are cleared. Message Templates are kept.") },

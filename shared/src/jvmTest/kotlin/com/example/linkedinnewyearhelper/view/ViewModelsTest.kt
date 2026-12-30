@@ -45,7 +45,7 @@ class ViewModelsTest {
 
     private class Ready(val connections: ConnectionRepository, val vm: ConnectionsViewModel, val copied: List<String>) {
         fun person(i: Int) = connections.connections.value[i]
-        fun copyEn(i: Int) = vm.copy(person(i), "Clients", Language.EN)
+        fun copyEn(i: Int) = vm.copyMessage(person(i), "Clients", Language.EN)
         /** Running countdowns of the shown lines: Connection id to when it started. */
         fun countdowns() = vm.uiState.value.shown.mapNotNull { r -> r.countdownStarted?.let { r.connection.id to it } }.toMap()
     }
@@ -183,7 +183,7 @@ class ViewModelsTest {
 
         val second = exportFile(dir)
         helper.receive(second)
-        assertEquals(ResetDialog.Replace(second), helper.uiState.value.resetDialog)
+        assertEquals(ResetDialog.DroppedFile(second), helper.uiState.value.resetDialog)
     }
 
     @Test

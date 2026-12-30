@@ -72,7 +72,7 @@ fun TemplatesScreenUi(
         HorizontalDivider()
 
         Row(verticalAlignment = Alignment.CenterVertically) {
-            SetTemplateNameTextEdit(template.name, state.nameError, onEditName, onCommitName, Modifier.weight(1f))
+            TemplateNameTextEdit(template.name, state.nameError, onEditName, onCommitName, Modifier.weight(1f))
             TextButton(onClick = onAskDelete) { Text(stringResource(Res.string.templates_delete)) }
         }
 

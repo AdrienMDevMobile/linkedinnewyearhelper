@@ -28,7 +28,6 @@ import linkedinnewyearhelper.shared.generated.resources.Res
 import linkedinnewyearhelper.shared.generated.resources.templates_version
 import org.jetbrains.compose.resources.stringResource
 
-/** The placeholder buttons and the text area of one Version of a Message Template. */
 @Composable
 internal fun TemplateVersionTextEditor(templateName: String, language: Language, saved: String, onSetText: (String) -> Unit) {
     // the text field keeps its own buffer: it must be updated synchronously, and the uiState arrives a frame later
@@ -42,7 +41,6 @@ internal fun TemplateVersionTextEditor(templateName: String, language: Language,
         Row(Modifier.padding(vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
             PLACEHOLDERS.forEach { token ->
                 OutlinedButton(onClick = {
-                    // at the cursor, replacing the selection; at the end if the text area was never focused
                     val range = if (everFocused) value.selection else TextRange(value.text.length)
                     val text = value.text.replaceRange(range.min, range.max, token)
                     edit(TextFieldValue(text, TextRange(range.min + token.length)))
