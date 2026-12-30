@@ -1,5 +1,3 @@
-@file:OptIn(ExperimentalMaterial3Api::class)
-
 package com.example.linkedinnewyearhelper.view
 
 import androidx.compose.foundation.layout.Arrangement
@@ -9,7 +7,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.Surface
@@ -48,11 +45,26 @@ fun AppScreen(
     Surface(Modifier.fillMaxSize().onFileDrop(helper::receive)) {
         Column(Modifier.padding(16.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                PrimaryTabRow(selectedTabIndex = state.tab.ordinal, modifier = Modifier.weight(1f)) {
-                    Tab(state.tab == Tab.TEMPLATES, onClick = { helper.selectTab(Tab.TEMPLATES) }, text = { Text(stringResource(Res.string.tab_templates)) })
-                    Tab(state.tab == Tab.CONNECTIONS, onClick = { helper.selectTab(Tab.CONNECTIONS) }, text = { Text(stringResource(Res.string.tab_connections)) })
+                PrimaryTabRow(
+                    selectedTabIndex = state.tab.ordinal,
+                    modifier = Modifier.weight(1f)
+                ) {
+                    Tab(
+                        state.tab == Tab.TEMPLATES,
+                        onClick = { helper.selectTab(Tab.TEMPLATES) },
+                        text = { Text(stringResource(Res.string.tab_templates)) })
+                    Tab(
+                        state.tab == Tab.CONNECTIONS,
+                        onClick = { helper.selectTab(Tab.CONNECTIONS) },
+                        text = { Text(stringResource(Res.string.tab_connections)) })
                 }
-                TextButton(onClick = { Desktop.getDesktop().open(dataDir) }) { Text(stringResource(Res.string.open_data_folder)) }
+                TextButton(onClick = { Desktop.getDesktop().open(dataDir) }) {
+                    Text(
+                        stringResource(
+                            Res.string.open_data_folder
+                        )
+                    )
+                }
             }
             state.notice?.let { notice ->
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -67,9 +79,20 @@ fun AppScreen(
             when (state.tab) {
                 Tab.TEMPLATES -> TemplatesScreen(templatesViewModel)
                 Tab.CONNECTIONS -> if (state.connectionCount == 0) {
-                    Column(Modifier.fillMaxSize(), Arrangement.Center, Alignment.CenterHorizontally) {
-                        Button(onClick = { pickExport(window)?.let(helper::import) }) { Text(stringResource(Res.string.import_export)) }
-                        Text(stringResource(Res.string.import_drop_hint), Modifier.padding(top = 8.dp))
+                    Column(
+                        Modifier.fillMaxSize(),
+                        Arrangement.Center,
+                        Alignment.CenterHorizontally
+                    ) {
+                        Button(onClick = { pickExport(window)?.let(helper::import) }) {
+                            Text(
+                                stringResource(Res.string.import_export)
+                            )
+                        }
+                        Text(
+                            stringResource(Res.string.import_drop_hint),
+                            Modifier.padding(top = 8.dp)
+                        )
                     }
                 } else {
                     ConnectionsScreen(connectionsViewModel, onReset = helper::openReset)
@@ -84,18 +107,39 @@ fun AppScreen(
             title = { Text(stringResource(Res.string.reset_title)) },
             text = { Text(stringResource(Res.string.reset_text, state.messagedCount)) },
             confirmButton = {
-                TextButton(onClick = { helper.closeReset(); pickExport(window)?.let(helper::import) }) { Text(stringResource(Res.string.reset_choose_export)) }
+                TextButton(onClick = { helper.closeReset(); pickExport(window)?.let(helper::import) }) {
+                    Text(
+                        stringResource(Res.string.reset_choose_export)
+                    )
+                }
                 TextButton(onClick = helper::clearMarks) { Text(stringResource(Res.string.reset_clear_marks)) }
             },
             dismissButton = { TextButton(onClick = helper::closeReset) { Text(stringResource(Res.string.cancel)) } },
         )
+
         is ResetDialog.DroppedFile -> AlertDialog(
             onDismissRequest = helper::closeReset,
             title = { Text(stringResource(Res.string.reset_title)) },
-            text = { Text(stringResource(Res.string.reset_dropped_text, state.connectionCount, dialog.file.name, state.messagedCount)) },
-            confirmButton = { TextButton(onClick = { helper.import(dialog.file) }) { Text(stringResource(Res.string.reset_replace)) } },
+            text = {
+                Text(
+                    stringResource(
+                        Res.string.reset_dropped_text,
+                        state.connectionCount,
+                        dialog.file.name,
+                        state.messagedCount
+                    )
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = { helper.import(dialog.file) }) {
+                    Text(
+                        stringResource(Res.string.reset_replace)
+                    )
+                }
+            },
             dismissButton = { TextButton(onClick = helper::closeReset) { Text(stringResource(Res.string.cancel)) } },
         )
+
         null -> {}
     }
 }

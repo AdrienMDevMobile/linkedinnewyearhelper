@@ -8,7 +8,6 @@ import org.apache.commons.csv.CSVFormat
 import java.io.File
 import java.time.Instant
 
-/** Disk IO of the Connections: `connections.csv` inside [dataDir]. Writes and reads run on [io], except [load]. */
 class FileConnectionDataSource(
     private val dataDir: File,
     private val io: CoroutineDispatcher = Dispatchers.IO,
@@ -16,7 +15,7 @@ class FileConnectionDataSource(
     private val file = File(dataDir, "connections.csv")
 
     /** The saved Connections, and the error to show if the file could not be read. Blocking: called once at startup. */
-    /** Loading on start up. That would require a loading screen in the Viewmodels using it.
+    /** Loading by VM call : That would require a loading screen in the Viewmodels using it.
      * And making sure multiple VMs calling load at the same time are handled well
      * see : research/viewmodel-triggered-load.md **/
     fun load(): Pair<List<Connection>, String?> {

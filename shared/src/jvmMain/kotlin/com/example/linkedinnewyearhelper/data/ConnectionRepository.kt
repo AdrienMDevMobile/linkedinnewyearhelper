@@ -11,7 +11,6 @@ import kotlinx.coroutines.sync.withLock
 import java.io.File
 import java.time.Instant
 
-/** The Connections, saved through [source]. Loads on construction. */
 class ConnectionRepository(private val source: FileConnectionDataSource) {
     private val mutex = Mutex() // one write at a time: they share the temp file
 

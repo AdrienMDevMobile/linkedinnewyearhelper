@@ -31,6 +31,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertIs
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.milliseconds
 
 /** ViewModels on real file repositories in a temp folder; a new repository on the same folder is a reload. */
 class ViewModelsTest {
@@ -86,11 +87,11 @@ class ViewModelsTest {
         val r = ready()
         r.copyEn(0)
 
-        advanceTimeBy(COUNTDOWN_MILLIS - 1)
+        advanceTimeBy((COUNTDOWN_MILLIS - 1).milliseconds)
         assertEquals(setOf(0), r.countdowns().keys)
         assertNull(r.person(0).messagedAt)
 
-        advanceTimeBy(2)
+        advanceTimeBy(2.milliseconds)
         assertTrue(r.countdowns().isEmpty())
         assertEquals(listOf(now, null), marks())
     }
@@ -103,7 +104,7 @@ class ViewModelsTest {
 
         r.vm.cancelCountdown(r.person(0))
         r.vm.markMessaged(r.person(1))
-        advanceTimeBy(COUNTDOWN_MILLIS + 1)
+        advanceTimeBy((COUNTDOWN_MILLIS + 1).milliseconds)
 
         assertEquals(listOf(null, now), marks())
         assertEquals("Happy New Year Bob", r.copied.last())
@@ -150,7 +151,7 @@ class ViewModelsTest {
         r.copyEn(0)
 
         helper.clearMarks()
-        advanceTimeBy(COUNTDOWN_MILLIS + 1)
+        advanceTimeBy((COUNTDOWN_MILLIS + 1).milliseconds)
 
         assertEquals(listOf(null, null), marks())
         assertTrue(r.countdowns().isEmpty())

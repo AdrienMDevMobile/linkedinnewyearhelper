@@ -4,13 +4,12 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.linkedinnewyearhelper.data.ConnectionRepository
 import com.example.linkedinnewyearhelper.data.TemplateRepository
-import com.example.linkedinnewyearhelper.data.models.Connection
+import com.example.linkedinnewyearhelper.data.fillMessage
 import com.example.linkedinnewyearhelper.data.models.Language
 import com.example.linkedinnewyearhelper.data.models.MAX_TEMPLATES
-import com.example.linkedinnewyearhelper.data.models.MessageTemplate
-import com.example.linkedinnewyearhelper.data.fillMessage
 import com.example.linkedinnewyearhelper.data.nameError
 import com.example.linkedinnewyearhelper.data.unknownPlaceholders
+import com.example.linkedinnewyearhelper.view.uiState.TemplatesUiState
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -21,22 +20,6 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-
-data class TemplatesUiState(
-    val templates: List<MessageTemplate> = emptyList(),
-    val selected: MessageTemplate? = null,
-    val language: Language = Language.EN,
-    /** The name being typed; renamed on [TemplatesViewModel.commitName]. */
-    val draftName: String = "",
-    val nameError: String? = null,
-    /** The saved text of the selected Language Version. */
-    val text: String = "",
-    val unknownPlaceholders: Set<String> = emptySet(),
-    /** The first Connection and its filled Message, or null without Connections. */
-    val preview: Pair<Connection, String>? = null,
-    val canAdd: Boolean = true,
-    val confirmDelete: Boolean = false,
-)
 
 class TemplatesViewModel(
     private val templates: TemplateRepository,
@@ -74,18 +57,17 @@ class TemplatesViewModel(
 
     fun selectLanguage(language: Language) = local.update { it.copy(language = language) }
 
-    /** Adds "New template" (or "New template 2", ...) and selects it. */
     fun add() {
         val list = templates.templates.value
         if (list.size >= MAX_TEMPLATES) return
-        val name = generateSequence(1) { it + 1 }.map { if (it == 1) "New template" else "New template $it" }
-            .first { nameError(it, list) == null }
+        val name =
+            generateSequence(1) { it + 1 }.map { if (it == 1) "New template" else "New template $it" }
+                .first { nameError(it, list) == null }
         viewModelScope.launch { if (templates.create(name) == null) select(name) }
     }
 
     fun editName(name: String) = local.update { it.copy(draftName = name) }
 
-    /** Renames to the draft name, if valid. Called on Enter or when leaving the field: each rename moves the folder. */
     fun commitName() {
         val old = local.value.selected ?: return
         val new = local.value.draftName
@@ -103,7 +85,6 @@ class TemplatesViewModel(
 
     fun cancelDelete() = local.update { it.copy(confirmDelete = false) }
 
-    /** Deletes the selected Message Template and its files, then selects the first one left. */
     fun delete() {
         val name = local.value.selected ?: return
         cancelDelete()

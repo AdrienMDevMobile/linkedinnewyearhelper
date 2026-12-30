@@ -1,11 +1,8 @@
-@file:OptIn(ExperimentalMaterial3Api::class)
-
 package com.example.linkedinnewyearhelper.view.view.templates
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.PrimaryTabRow
@@ -22,10 +19,10 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.linkedinnewyearhelper.data.models.Language
 import com.example.linkedinnewyearhelper.data.models.MessageTemplate
+import com.example.linkedinnewyearhelper.view.uiState.TemplatesUiState
 import com.example.linkedinnewyearhelper.view.view.shared.MaterialThemeOnGray
 import com.example.linkedinnewyearhelper.view.view.shared.previewConnections
 import com.example.linkedinnewyearhelper.view.view.shared.previewTemplates
-import com.example.linkedinnewyearhelper.view.viewmodel.TemplatesUiState
 import com.example.linkedinnewyearhelper.view.viewmodel.TemplatesViewModel
 import linkedinnewyearhelper.shared.generated.resources.*
 import org.jetbrains.compose.resources.stringResource
@@ -68,12 +65,23 @@ fun TemplatesScreenUi(
         HorizontalDivider()
 
         Row(verticalAlignment = Alignment.CenterVertically) {
-            TemplateNameTextEdit(template.name, state.nameError, onEditName, onCommitName, Modifier.weight(1f))
+            TemplateNameTextEdit(
+                template.name,
+                state.nameError,
+                onEditName,
+                onCommitName,
+                Modifier.weight(1f)
+            )
             TextButton(onClick = onAskDelete) { Text(stringResource(Res.string.templates_delete)) }
         }
 
         PrimaryTabRow(selectedTabIndex = state.language.ordinal) {
-            Language.entries.forEach { lang -> Tab(state.language == lang, onClick = { onSelectLanguage(lang) }, text = { Text(lang.name) }) }
+            Language.entries.forEach { lang ->
+                Tab(
+                    state.language == lang,
+                    onClick = { onSelectLanguage(lang) },
+                    text = { Text(lang.name) })
+            }
         }
         TemplateVersionTextEditor(
             template.name,
@@ -81,15 +89,31 @@ fun TemplatesScreenUi(
             template.versions[state.language].orEmpty(),
             onSetText
         )
-        if (state.unknownPlaceholders.isNotEmpty()) Text(stringResource(Res.string.templates_unknown_placeholder, state.unknownPlaceholders.joinToString()), color = MaterialTheme.colorScheme.error)
-        if (template.versions.isEmpty()) Text(stringResource(Res.string.templates_no_version), color = MaterialTheme.colorScheme.error)
+        if (state.unknownPlaceholders.isNotEmpty()) Text(
+            stringResource(
+                Res.string.templates_unknown_placeholder,
+                state.unknownPlaceholders.joinToString()
+            ), color = MaterialTheme.colorScheme.error
+        )
+        if (template.versions.isEmpty()) Text(
+            stringResource(Res.string.templates_no_version),
+            color = MaterialTheme.colorScheme.error
+        )
         state.preview?.let { [c, message] ->
-            Text(stringResource(Res.string.templates_preview_for, c.firstName, c.lastName), Modifier.padding(top = 8.dp), fontWeight = FontWeight.Bold)
+            Text(
+                stringResource(Res.string.templates_preview_for, c.firstName, c.lastName),
+                Modifier.padding(top = 8.dp),
+                fontWeight = FontWeight.Bold
+            )
             Text(message)
         }
     }
 
-    if (state.confirmDelete) TemplateDeleteAlertDialog(template?.name.orEmpty(), onDelete, onCancelDelete)
+    if (state.confirmDelete) TemplateDeleteAlertDialog(
+        template?.name.orEmpty(),
+        onDelete,
+        onCancelDelete
+    )
 }
 
 @Composable

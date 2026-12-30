@@ -6,10 +6,7 @@ import org.apache.commons.csv.CSVFormat
 private val REQUIRED = listOf("First Name", "Last Name", "URL")
 private val HEADER_LINE = Regex("""^﻿?"?First Name"?,""", RegexOption.MULTILINE)
 
-/**
- * The Connections of a Connections Export named [fileName], all Pending, without the nameless ones.
- * Throws with a user-facing message if [text] is not a Connections Export.
- */
+
 fun parseExport(fileName: String, text: String): List<Connection> {
     // LinkedIn puts note lines before the header row
     val start = HEADER_LINE.find(text)?.range?.first ?: 0

@@ -34,7 +34,6 @@ import java.time.Duration
 import java.time.Instant
 import kotlin.time.Duration.Companion.milliseconds
 
-/** How long after a copy a Pending Connection is marked Messaged, unless cancelled. */
 const val COUNTDOWN_MILLIS = 3_000L
 
 class ConnectionsViewModel(

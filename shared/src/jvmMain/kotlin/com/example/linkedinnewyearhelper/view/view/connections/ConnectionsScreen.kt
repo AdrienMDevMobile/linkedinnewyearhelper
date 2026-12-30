@@ -1,5 +1,3 @@
-@file:OptIn(ExperimentalMaterial3Api::class)
-
 package com.example.linkedinnewyearhelper.view.view.connections
 
 import androidx.compose.foundation.layout.Box
@@ -7,7 +5,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -86,7 +83,8 @@ fun ConnectionsScreenUi(
                     ConnectionsView.Messaged -> messaged
                 }
             }
-            val other = if (state.view == ConnectionsView.Pending) ConnectionsView.Messaged else ConnectionsView.Pending
+            val other =
+                if (state.view == ConnectionsView.Pending) ConnectionsView.Messaged else ConnectionsView.Pending
             Text(label(state.view), fontWeight = FontWeight.Bold)
             TextButton(onClick = { onShow(other) }) { Text(label(other)) }
             Box(Modifier.weight(1f))
@@ -94,7 +92,13 @@ fun ConnectionsScreenUi(
                 state.alphabetical,
                 onSortAlphabetically
             )
-            OutlinedButton(onClick = onReset, Modifier.padding(start = 8.dp)) { Text(stringResource(Res.string.connections_reset)) }
+            OutlinedButton(onClick = onReset, Modifier.padding(start = 8.dp)) {
+                Text(
+                    stringResource(
+                        Res.string.connections_reset
+                    )
+                )
+            }
         }
         Box(Modifier.fillMaxSize()) {
             ConnectionsTable(

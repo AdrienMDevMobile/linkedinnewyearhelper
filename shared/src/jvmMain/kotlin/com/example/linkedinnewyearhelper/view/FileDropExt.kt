@@ -1,4 +1,4 @@
-@file:OptIn(ExperimentalFoundationApi::class, ExperimentalComposeUiApi::class)
+@file:OptIn(ExperimentalComposeUiApi::class)
 
 package com.example.linkedinnewyearhelper.view
 
@@ -14,7 +14,6 @@ import androidx.compose.ui.draganddrop.awtTransferable
 import java.awt.datatransfer.DataFlavor
 import java.io.File
 
-/** Calls [onFile] with the first file dropped on this element; other drops (text, links) are refused. */
 @Composable
 internal fun Modifier.onFileDrop(onFile: (File) -> Unit): Modifier {
     val target = remember(onFile) {

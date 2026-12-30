@@ -8,7 +8,6 @@ import kotlinx.coroutines.withContext
 import java.io.File
 import java.nio.file.Files
 
-/** Disk IO of the Message Templates: `templates/<name>/<language>.txt` inside [dataDir]. Writes run on [io]. */
 class FileTemplateDataSource(
     dataDir: File,
     private val io: CoroutineDispatcher = Dispatchers.IO,

@@ -1,6 +1,5 @@
 package com.example.linkedinnewyearhelper.view.uiState
 
-/** Which list the Connections tab shows. */
 enum class ConnectionsView { Pending, Messaged }
 
 data class ConnectionsUiState(

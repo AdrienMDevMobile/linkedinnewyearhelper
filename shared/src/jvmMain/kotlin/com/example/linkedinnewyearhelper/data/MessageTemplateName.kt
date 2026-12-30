@@ -8,7 +8,6 @@ private val NAME = Regex("[A-Za-z0-9 _-]+")
 
 typealias NameError = String
 
-/** Why [name] can't be used (as a new name, or as the new name of [renaming]) among [templates], or null if it can. */
 fun nameError(name: String, templates: List<MessageTemplate>, renaming: String? = null): NameError? = when {
     name.isEmpty() -> "Name is required"
     name.length > MAX_NAME -> "Name is longer than $MAX_NAME characters"

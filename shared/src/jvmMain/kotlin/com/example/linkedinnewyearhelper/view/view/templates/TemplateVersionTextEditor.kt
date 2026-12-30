@@ -61,12 +61,12 @@ private fun PreviewTemplateVersionTextEditor() = MaterialThemeOnGray {
     TemplateVersionTextEditor(
         previewTemplates[0].name,
         Language.EN,
-        previewTemplates[0].versions.getValue(Language.EN),
-        {})
+        previewTemplates[0].versions.getValue(Language.EN)
+    ) {}
 }
 
 @Preview
 @Composable
 private fun PreviewTemplateVersionTextEditorEmpty() = MaterialThemeOnGray {
-    TemplateVersionTextEditor("New year", Language.FR, "", {})
+    TemplateVersionTextEditor("New year", Language.FR, ""){}
 }
