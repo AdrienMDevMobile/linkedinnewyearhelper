@@ -10,6 +10,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.tooling.preview.Preview
 import com.example.linkedinnewyearhelper.view.view.shared.MaterialThemeOnGray
+import linkedinnewyearhelper.shared.generated.resources.*
 import org.jetbrains.compose.resources.stringResource
 
 @Composable

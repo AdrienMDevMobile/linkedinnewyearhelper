@@ -14,9 +14,7 @@ import androidx.compose.runtime.withFrameMillis
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import com.example.linkedinnewyearhelper.view.viewmodel.COUNTDOWN_MILLIS
-import linkedinnewyearhelper.shared.generated.resources.Res
-import linkedinnewyearhelper.shared.generated.resources.cancel
-import linkedinnewyearhelper.shared.generated.resources.countdown_validate
+import linkedinnewyearhelper.shared.generated.resources.*
 import org.jetbrains.compose.resources.stringResource
 import java.time.Duration
 import java.time.Instant

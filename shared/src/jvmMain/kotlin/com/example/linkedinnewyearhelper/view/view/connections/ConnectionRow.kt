@@ -27,9 +27,7 @@ import com.example.linkedinnewyearhelper.view.view.shared.MaterialThemeOnGray
 import com.example.linkedinnewyearhelper.view.view.shared.previewConnections
 import com.example.linkedinnewyearhelper.view.view.shared.previewMessaged
 import com.example.linkedinnewyearhelper.view.view.shared.previewTemplateNames
-import linkedinnewyearhelper.shared.generated.resources.Res
-import linkedinnewyearhelper.shared.generated.resources.connection_no_name
-import linkedinnewyearhelper.shared.generated.resources.messaged_at
+import linkedinnewyearhelper.shared.generated.resources.*
 import org.jetbrains.compose.resources.stringResource
 import java.time.Instant
 import java.time.ZoneId

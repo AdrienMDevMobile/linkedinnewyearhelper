@@ -12,8 +12,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.tooling.preview.Preview
 import com.example.linkedinnewyearhelper.view.view.shared.MaterialThemeOnGray
-import linkedinnewyearhelper.shared.generated.resources.Res
-import linkedinnewyearhelper.shared.generated.resources.templates_name
+import linkedinnewyearhelper.shared.generated.resources.*
 import org.jetbrains.compose.resources.stringResource
 
 @Composable

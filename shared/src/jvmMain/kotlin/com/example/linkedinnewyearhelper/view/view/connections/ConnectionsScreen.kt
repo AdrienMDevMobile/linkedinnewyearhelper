@@ -31,10 +31,7 @@ import com.example.linkedinnewyearhelper.view.view.shared.previewConnections
 import com.example.linkedinnewyearhelper.view.view.shared.previewMessaged
 import com.example.linkedinnewyearhelper.view.view.shared.previewTemplateNames
 import com.example.linkedinnewyearhelper.view.viewmodel.ConnectionsViewModel
-import linkedinnewyearhelper.shared.generated.resources.Res
-import linkedinnewyearhelper.shared.generated.resources.connections_messaged
-import linkedinnewyearhelper.shared.generated.resources.connections_pending
-import linkedinnewyearhelper.shared.generated.resources.connections_reset
+import linkedinnewyearhelper.shared.generated.resources.*
 import org.jetbrains.compose.resources.stringResource
 import java.awt.Toolkit
 import java.awt.datatransfer.StringSelection

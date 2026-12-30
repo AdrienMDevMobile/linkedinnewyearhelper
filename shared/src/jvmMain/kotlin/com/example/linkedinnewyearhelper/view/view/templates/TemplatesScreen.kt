@@ -27,11 +27,7 @@ import com.example.linkedinnewyearhelper.view.view.shared.previewConnections
 import com.example.linkedinnewyearhelper.view.view.shared.previewTemplates
 import com.example.linkedinnewyearhelper.view.viewmodel.TemplatesUiState
 import com.example.linkedinnewyearhelper.view.viewmodel.TemplatesViewModel
-import linkedinnewyearhelper.shared.generated.resources.Res
-import linkedinnewyearhelper.shared.generated.resources.templates_delete
-import linkedinnewyearhelper.shared.generated.resources.templates_no_version
-import linkedinnewyearhelper.shared.generated.resources.templates_preview_for
-import linkedinnewyearhelper.shared.generated.resources.templates_unknown_placeholder
+import linkedinnewyearhelper.shared.generated.resources.*
 import org.jetbrains.compose.resources.stringResource
 
 @Composable

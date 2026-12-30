@@ -10,9 +10,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.linkedinnewyearhelper.view.view.shared.Hint
 import com.example.linkedinnewyearhelper.view.view.shared.MaterialThemeOnGray
-import linkedinnewyearhelper.shared.generated.resources.Res
-import linkedinnewyearhelper.shared.generated.resources.send_counter
-import linkedinnewyearhelper.shared.generated.resources.send_counter_hint
+import linkedinnewyearhelper.shared.generated.resources.*
 import org.jetbrains.compose.resources.stringResource
 
 @Composable

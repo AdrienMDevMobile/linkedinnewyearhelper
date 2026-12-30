@@ -6,11 +6,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.tooling.preview.Preview
 import com.example.linkedinnewyearhelper.view.view.shared.MaterialThemeOnGray
-import linkedinnewyearhelper.shared.generated.resources.Res
-import linkedinnewyearhelper.shared.generated.resources.cancel
-import linkedinnewyearhelper.shared.generated.resources.templates_delete
-import linkedinnewyearhelper.shared.generated.resources.templates_delete_text
-import linkedinnewyearhelper.shared.generated.resources.templates_delete_title
+import linkedinnewyearhelper.shared.generated.resources.*
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
