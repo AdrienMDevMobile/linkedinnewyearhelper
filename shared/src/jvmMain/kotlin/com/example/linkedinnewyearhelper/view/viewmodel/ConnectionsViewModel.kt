@@ -97,7 +97,6 @@ class ConnectionsViewModel(
         val t = templates.templates.value.find { it.name == template } ?: return
         if (copyBlockedReason(connection, t, language) != null) return
         toCopy.trySend(fillMessage(t.versions.getValue(language), connection))
-        val id = connection.id
         startCountdown(connection.id, connection)
     }
 

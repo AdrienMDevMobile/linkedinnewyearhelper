@@ -1,7 +1,28 @@
 <resources>
+    <string name="cancel">Annuler</string>
     <string name="send_counter_hint">Nous vous déconseillons de faire plus de 20 à 30 messages/jour, et 100 à 150 messages/semaine, pour ne pas risquer d'être bloqué.</string>
     <string name="send_counter">Envoyés : %1$d en 24 h · %2$d en 7 jours</string>
     <string name="messaged_at">Message envoyé le %1$s</string>
+    <string name="connection_no_name">(pas de nom dans l'export des relations)</string>
+    <string name="connections_pending">À contacter (%1$d)</string>
+    <string name="connections_messaged">Contactées (%1$d)</string>
+    <string name="connections_reset">Réinitialiser</string>
+    <string name="connections_column">Relation</string>
+    <string name="sort_alphabetical">Alphabétique</string>
+    <string name="sort_export_order">Ordre de l'export</string>
+    <string name="countdown_validate">Valider maintenant</string>
+    <string name="tab_templates">Modèle de message</string>
+    <string name="tab_connections">Relations</string>
+    <string name="open_data_folder">Ouvrir le dossier de données</string>
+    <string name="dismiss">Fermer</string>
+    <string name="import_export">Importer l'export des relations…</string>
+    <string name="import_drop_hint">ou déposez Connections.csv sur cette fenêtre</string>
+    <string name="reset_title">Réinitialiser la liste des relations ?</string>
+    <string name="reset_text">Remplacez toutes les relations par un nouvel export, ou gardez-les et effacez les %1$d marques « contactée ». Les modèles de message sont conservés.</string>
+    <string name="reset_choose_export">Choisir un nouvel export…</string>
+    <string name="reset_clear_marks">Effacer les marques « contactée »</string>
+    <string name="reset_dropped_text">Remplacer les %1$d relations par celles de %2$s ? Les %3$d marques « contactée » sont effacées. Les modèles de message sont conservés.</string>
+    <string name="reset_replace">Remplacer</string>
     <string name="templates_max">Vous pouvez avoir au plus %1$d modèles de message</string>
     <string name="templates_add">+ Ajouter</string>
     <string name="templates_name">Nom</string>
@@ -12,5 +33,4 @@
     <string name="templates_preview_for">Aperçu pour %1$s %2$s</string>
     <string name="templates_delete_title">Supprimer %1$s ?</string>
     <string name="templates_delete_text">Ses versions EN et FR sont supprimées du dossier de données.</string>
-    <string name="templates_cancel">Annuler</string>
 </resources>

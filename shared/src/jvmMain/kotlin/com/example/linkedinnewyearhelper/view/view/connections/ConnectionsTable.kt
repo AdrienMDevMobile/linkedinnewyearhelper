@@ -26,6 +26,9 @@ import com.example.linkedinnewyearhelper.view.view.shared.MaterialThemeOnGray
 import com.example.linkedinnewyearhelper.view.view.shared.previewConnections
 import com.example.linkedinnewyearhelper.view.view.shared.previewMessaged
 import com.example.linkedinnewyearhelper.view.view.shared.previewTemplateNames
+import linkedinnewyearhelper.shared.generated.resources.Res
+import linkedinnewyearhelper.shared.generated.resources.connections_column
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
 internal fun ConnectionsTable(
@@ -44,7 +47,7 @@ internal fun ConnectionsTable(
             if (templateNames.isEmpty()) 0.dp else min(110.dp, maxWidth * 0.6f / templateNames.size)
         Column {
             Row(Modifier.padding(vertical = 4.dp)) {
-                Text("Connection", Modifier.weight(1f), fontWeight = FontWeight.Bold)
+                Text(stringResource(Res.string.connections_column), Modifier.weight(1f), fontWeight = FontWeight.Bold)
                 templateNames.forEach { t ->
                     Hint(
                         t,

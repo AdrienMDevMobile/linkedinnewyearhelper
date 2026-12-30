@@ -14,6 +14,10 @@ import androidx.compose.runtime.withFrameMillis
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import com.example.linkedinnewyearhelper.view.viewmodel.COUNTDOWN_MILLIS
+import linkedinnewyearhelper.shared.generated.resources.Res
+import linkedinnewyearhelper.shared.generated.resources.cancel
+import linkedinnewyearhelper.shared.generated.resources.countdown_validate
+import org.jetbrains.compose.resources.stringResource
 import java.time.Duration
 import java.time.Instant
 
@@ -36,7 +40,7 @@ internal fun Countdown(
             progress = { progress.coerceIn(0f, 1f) },
             modifier = Modifier.weight(1f)
         )
-        TextButton(onClick = onCancel) { Text("Cancel") }
-        TextButton(onClick = onValidate) { Text("Validate now") }
+        TextButton(onClick = onCancel) { Text(stringResource(Res.string.cancel)) }
+        TextButton(onClick = onValidate) { Text(stringResource(Res.string.countdown_validate)) }
     }
 }

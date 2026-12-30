@@ -7,7 +7,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.tooling.preview.Preview
 import com.example.linkedinnewyearhelper.view.view.shared.MaterialThemeOnGray
 import linkedinnewyearhelper.shared.generated.resources.Res
-import linkedinnewyearhelper.shared.generated.resources.templates_cancel
+import linkedinnewyearhelper.shared.generated.resources.cancel
 import linkedinnewyearhelper.shared.generated.resources.templates_delete
 import linkedinnewyearhelper.shared.generated.resources.templates_delete_text
 import linkedinnewyearhelper.shared.generated.resources.templates_delete_title
@@ -24,7 +24,7 @@ internal fun TemplateDeleteAlertDialog(
         title = { Text(stringResource(Res.string.templates_delete_title, templateName)) },
         text = { Text(stringResource(Res.string.templates_delete_text)) },
         confirmButton = { TextButton(onClick = onDelete) { Text(stringResource(Res.string.templates_delete)) } },
-        dismissButton = { TextButton(onClick = onCancelDelete) { Text(stringResource(Res.string.templates_cancel)) } },
+        dismissButton = { TextButton(onClick = onCancelDelete) { Text(stringResource(Res.string.cancel)) } },
     )
 }
 

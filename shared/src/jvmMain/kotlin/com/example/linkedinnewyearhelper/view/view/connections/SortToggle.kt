@@ -10,19 +10,20 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.tooling.preview.Preview
 import com.example.linkedinnewyearhelper.view.view.shared.MaterialThemeOnGray
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
 internal fun SortToggle(alphabetical: Boolean, onSortAlphabetically: (Boolean) -> Unit) =
     SingleChoiceSegmentedButtonRow {
         listOf(
-            "Alphabetical" to true,
-            "Export order" to false
+            Res.string.sort_alphabetical to true,
+            Res.string.sort_export_order to false
         ).forEachIndexed { i, [label, value] ->
             SegmentedButton(
                 alphabetical == value,
                 { onSortAlphabetically(value) },
                 SegmentedButtonDefaults.itemShape(i, 2)
-            ) { Text(label) }
+            ) { Text(stringResource(label)) }
         }
     }
 

@@ -31,6 +31,11 @@ import com.example.linkedinnewyearhelper.view.view.shared.previewConnections
 import com.example.linkedinnewyearhelper.view.view.shared.previewMessaged
 import com.example.linkedinnewyearhelper.view.view.shared.previewTemplateNames
 import com.example.linkedinnewyearhelper.view.viewmodel.ConnectionsViewModel
+import linkedinnewyearhelper.shared.generated.resources.Res
+import linkedinnewyearhelper.shared.generated.resources.connections_messaged
+import linkedinnewyearhelper.shared.generated.resources.connections_pending
+import linkedinnewyearhelper.shared.generated.resources.connections_reset
+import org.jetbrains.compose.resources.stringResource
 import java.awt.Toolkit
 import java.awt.datatransfer.StringSelection
 
@@ -76,10 +81,12 @@ fun ConnectionsScreenUi(
 ) {
     Column {
         Row(Modifier.padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+            val pending = stringResource(Res.string.connections_pending, state.pendingCount)
+            val messaged = stringResource(Res.string.connections_messaged, state.messagedCount)
             val label = { v: ConnectionsView ->
                 when (v) {
-                    ConnectionsView.Pending -> "Pending (${state.pendingCount})"
-                    ConnectionsView.Messaged -> "Messaged (${state.messagedCount})"
+                    ConnectionsView.Pending -> pending
+                    ConnectionsView.Messaged -> messaged
                 }
             }
             val other = if (state.view == ConnectionsView.Pending) ConnectionsView.Messaged else ConnectionsView.Pending
@@ -90,7 +97,7 @@ fun ConnectionsScreenUi(
                 state.alphabetical,
                 onSortAlphabetically
             )
-            OutlinedButton(onClick = onReset, Modifier.padding(start = 8.dp)) { Text("Reset") }
+            OutlinedButton(onClick = onReset, Modifier.padding(start = 8.dp)) { Text(stringResource(Res.string.connections_reset)) }
         }
         Box(Modifier.fillMaxSize()) {
             ConnectionsTable(

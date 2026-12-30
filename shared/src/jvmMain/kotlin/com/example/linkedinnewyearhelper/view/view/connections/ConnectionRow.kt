@@ -28,6 +28,7 @@ import com.example.linkedinnewyearhelper.view.view.shared.previewConnections
 import com.example.linkedinnewyearhelper.view.view.shared.previewMessaged
 import com.example.linkedinnewyearhelper.view.view.shared.previewTemplateNames
 import linkedinnewyearhelper.shared.generated.resources.Res
+import linkedinnewyearhelper.shared.generated.resources.connection_no_name
 import linkedinnewyearhelper.shared.generated.resources.messaged_at
 import org.jetbrains.compose.resources.stringResource
 import java.time.Instant
@@ -54,9 +55,12 @@ internal fun ConnectionRow(
             if (view == ConnectionsView.Messaged) Checkbox(
                 checked = true,
                 onCheckedChange = { onMarkPending(connection) })
+            // imports drop nameless rows, but a connections.csv saved before that can still hold some
+            val noName = stringResource(Res.string.connection_no_name)
             val label =
                 listOf("${connection.firstName} ${connection.lastName}".trim(), connection.company).filter { it.isNotBlank() }
                     .joinToString(" · ")
+                    .ifEmpty { noName }
             Column(Modifier.weight(1f)) {
                 if (connection.url.isBlank()) Text(label)
                 else Text(

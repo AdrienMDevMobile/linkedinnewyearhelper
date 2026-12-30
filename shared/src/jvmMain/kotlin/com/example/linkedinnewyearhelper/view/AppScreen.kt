@@ -29,6 +29,21 @@ import com.example.linkedinnewyearhelper.view.viewmodel.HelperViewModel
 import com.example.linkedinnewyearhelper.view.viewmodel.ResetDialog
 import com.example.linkedinnewyearhelper.view.viewmodel.Tab
 import com.example.linkedinnewyearhelper.view.viewmodel.TemplatesViewModel
+import linkedinnewyearhelper.shared.generated.resources.Res
+import linkedinnewyearhelper.shared.generated.resources.cancel
+import linkedinnewyearhelper.shared.generated.resources.dismiss
+import linkedinnewyearhelper.shared.generated.resources.import_drop_hint
+import linkedinnewyearhelper.shared.generated.resources.import_export
+import linkedinnewyearhelper.shared.generated.resources.open_data_folder
+import linkedinnewyearhelper.shared.generated.resources.reset_choose_export
+import linkedinnewyearhelper.shared.generated.resources.reset_clear_marks
+import linkedinnewyearhelper.shared.generated.resources.reset_dropped_text
+import linkedinnewyearhelper.shared.generated.resources.reset_replace
+import linkedinnewyearhelper.shared.generated.resources.reset_text
+import linkedinnewyearhelper.shared.generated.resources.reset_title
+import linkedinnewyearhelper.shared.generated.resources.tab_connections
+import linkedinnewyearhelper.shared.generated.resources.tab_templates
+import org.jetbrains.compose.resources.stringResource
 import java.awt.Desktop
 import java.awt.Frame
 import java.io.File
@@ -47,10 +62,10 @@ fun AppScreen(
         Column(Modifier.padding(16.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 PrimaryTabRow(selectedTabIndex = state.tab.ordinal, modifier = Modifier.weight(1f)) {
-                    Tab(state.tab == Tab.TEMPLATES, onClick = { helper.selectTab(Tab.TEMPLATES) }, text = { Text("Message Template") })
-                    Tab(state.tab == Tab.CONNECTIONS, onClick = { helper.selectTab(Tab.CONNECTIONS) }, text = { Text("Connections") })
+                    Tab(state.tab == Tab.TEMPLATES, onClick = { helper.selectTab(Tab.TEMPLATES) }, text = { Text(stringResource(Res.string.tab_templates)) })
+                    Tab(state.tab == Tab.CONNECTIONS, onClick = { helper.selectTab(Tab.CONNECTIONS) }, text = { Text(stringResource(Res.string.tab_connections)) })
                 }
-                TextButton(onClick = { Desktop.getDesktop().open(dataDir) }) { Text("Open data folder") }
+                TextButton(onClick = { Desktop.getDesktop().open(dataDir) }) { Text(stringResource(Res.string.open_data_folder)) }
             }
             state.notice?.let { notice ->
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -59,15 +74,15 @@ fun AppScreen(
                         color = if (notice.isError) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface,
                         modifier = Modifier.weight(1f),
                     )
-                    TextButton(onClick = helper::dismissNotice) { Text("Dismiss") }
+                    TextButton(onClick = helper::dismissNotice) { Text(stringResource(Res.string.dismiss)) }
                 }
             }
             when (state.tab) {
                 Tab.TEMPLATES -> TemplatesScreen(templatesViewModel)
                 Tab.CONNECTIONS -> if (state.connectionCount == 0) {
                     Column(Modifier.fillMaxSize(), Arrangement.Center, Alignment.CenterHorizontally) {
-                        Button(onClick = { pickExport(window)?.let(helper::import) }) { Text("Import Connections Export…") }
-                        Text("or drop Connections.csv on this window", Modifier.padding(top = 8.dp))
+                        Button(onClick = { pickExport(window)?.let(helper::import) }) { Text(stringResource(Res.string.import_export)) }
+                        Text(stringResource(Res.string.import_drop_hint), Modifier.padding(top = 8.dp))
                     }
                 } else {
                     ConnectionsScreen(connectionsViewModel, onReset = helper::openReset)
@@ -79,20 +94,20 @@ fun AppScreen(
     when (val dialog = state.resetDialog) {
         ResetDialog.Reset -> AlertDialog(
             onDismissRequest = helper::closeReset,
-            title = { Text("Reset the connection list?") },
-            text = { Text("Either replace all Connections with a new Connections Export, or keep them and clear the ${state.messagedCount} Messaged marks. Message Templates are kept.") },
+            title = { Text(stringResource(Res.string.reset_title)) },
+            text = { Text(stringResource(Res.string.reset_text, state.messagedCount)) },
             confirmButton = {
-                TextButton(onClick = { helper.closeReset(); pickExport(window)?.let(helper::import) }) { Text("Choose new export…") }
-                TextButton(onClick = helper::clearMarks) { Text("Clear Messaged marks") }
+                TextButton(onClick = { helper.closeReset(); pickExport(window)?.let(helper::import) }) { Text(stringResource(Res.string.reset_choose_export)) }
+                TextButton(onClick = helper::clearMarks) { Text(stringResource(Res.string.reset_clear_marks)) }
             },
-            dismissButton = { TextButton(onClick = helper::closeReset) { Text("Cancel") } },
+            dismissButton = { TextButton(onClick = helper::closeReset) { Text(stringResource(Res.string.cancel)) } },
         )
         is ResetDialog.DroppedFile -> AlertDialog(
             onDismissRequest = helper::closeReset,
-            title = { Text("Reset the connection list?") },
-            text = { Text("Replace all ${state.connectionCount} Connections with those of ${dialog.file.name}? The ${state.messagedCount} Messaged marks are cleared. Message Templates are kept.") },
-            confirmButton = { TextButton(onClick = { helper.import(dialog.file) }) { Text("Replace") } },
-            dismissButton = { TextButton(onClick = helper::closeReset) { Text("Cancel") } },
+            title = { Text(stringResource(Res.string.reset_title)) },
+            text = { Text(stringResource(Res.string.reset_dropped_text, state.connectionCount, dialog.file.name, state.messagedCount)) },
+            confirmButton = { TextButton(onClick = { helper.import(dialog.file) }) { Text(stringResource(Res.string.reset_replace)) } },
+            dismissButton = { TextButton(onClick = helper::closeReset) { Text(stringResource(Res.string.cancel)) } },
         )
         null -> {}
     }
