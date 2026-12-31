@@ -1,0 +1,553 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>New Year Helper v2 — interactive mockups</title>
+<!-- Mockup only. Colours are named by Material 3 colour role (CSS vars = ColorScheme fields). DESIGN.md and EXPERIENCE.md win on conflict. -->
+<style>
+:root{font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+body{margin:0;background:#cfd4d9;color:#191c1e}
+.controls{position:sticky;top:0;z-index:100;background:#fff;display:flex;flex-wrap:wrap;gap:14px 22px;align-items:center;padding:10px 16px;border-bottom:1px solid #c1c7ce;font-size:13px}
+.controls .grp{display:flex;gap:4px;align-items:center}
+.controls .grp>b{margin-right:4px;font-weight:600}
+.controls button{border:1px solid #71787e;background:#fff;border-radius:999px;padding:4px 10px;cursor:pointer;font:inherit;color:#191c1e}
+.controls button.on{background:#00696b;color:#fff;border-color:#00696b}
+.controls select{font:inherit;padding:3px 6px;border-radius:6px}
+.legend{font-size:12px;color:#41484d;padding:8px 16px 0;max-width:1200px}
+.gallery{display:flex;flex-wrap:wrap;gap:28px;padding:20px}
+figure{margin:0}
+figcaption{font-size:13px;margin:0 0 6px;color:#2e3133;font-weight:500}
+
+/* ---------- M3 colour roles ---------- */
+.light{--primary:#00696B;--onPrimary:#FFFFFF;--primaryContainer:#9CF1F0;--onPrimaryContainer:#004F51;
+--secondary:#4A6363;--onSecondary:#FFFFFF;--secondaryContainer:#CCE8E7;--onSecondaryContainer:#2F4A4A;
+--tertiary:#7C5800;--onTertiary:#FFFFFF;--tertiaryContainer:#FFDEA6;--onTertiaryContainer:#5E4200;
+--error:#BA1A1A;--onError:#FFFFFF;--errorContainer:#FFDAD6;--onErrorContainer:#93000A;
+--surface:#F8FAFB;--onSurface:#191C1E;--onSurfaceVariant:#41484D;--outline:#71787E;--outlineVariant:#C1C7CE;
+--surfaceContainerLowest:#FFFFFF;--surfaceContainerLow:#F2F4F6;--surfaceContainer:#ECEEF1;--surfaceContainerHigh:#E6E8EB;--surfaceContainerHighest:#E0E3E6;
+--inverseSurface:#2E3133;--inverseOnSurface:#EFF1F3;--inversePrimary:#80D5D4;--scrim:#000000;
+--hover:color-mix(in srgb,var(--primary) 12%,transparent)}
+.dark{--primary:#80D5D4;--onPrimary:#003737;--primaryContainer:#004F51;--onPrimaryContainer:#9CF1F0;
+--secondary:#B0CCCB;--onSecondary:#1B3534;--secondaryContainer:#324B4B;--onSecondaryContainer:#CCE8E7;
+--tertiary:#F0BF5C;--onTertiary:#412D00;--tertiaryContainer:#5E4200;--onTertiaryContainer:#FFDEA6;
+--error:#FFB4AB;--onError:#690005;--errorContainer:#93000A;--onErrorContainer:#FFDAD6;
+--surface:#101416;--onSurface:#E0E3E6;--onSurfaceVariant:#C1C7CE;--outline:#8B9198;--outlineVariant:#41484D;
+--surfaceContainerLowest:#0B0F11;--surfaceContainerLow:#191C1E;--surfaceContainer:#1D2022;--surfaceContainerHigh:#272A2D;--surfaceContainerHighest:#323538;
+--inverseSurface:#E0E3E6;--inverseOnSurface:#2E3133;--inversePrimary:#00696B;--scrim:#000000;
+--hover:color-mix(in srgb,var(--primary) 16%,transparent)}
+
+/* ---------- M3 type scale ---------- */
+.hs{font-size:24px;line-height:32px;font-weight:400}
+.tl{font-size:22px;line-height:28px;font-weight:400}
+.tm{font-size:16px;line-height:24px;font-weight:500;letter-spacing:.15px}
+.ts{font-size:14px;line-height:20px;font-weight:500;letter-spacing:.1px}
+.bl{font-size:16px;line-height:24px}
+.bm{font-size:14px;line-height:20px;letter-spacing:.25px}
+.bs{font-size:12px;line-height:16px;letter-spacing:.4px}
+.ll{font-size:14px;line-height:20px;font-weight:500;letter-spacing:.1px}
+.lm{font-size:12px;line-height:16px;font-weight:500;letter-spacing:.5px}
+.lsm{font-size:11px;line-height:16px;font-weight:500;letter-spacing:.5px}
+.muted{color:var(--onSurfaceVariant)}
+.clamp2{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ell{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.num{font-variant-numeric:tabular-nums}
+.grow{flex:1;min-width:0}
+
+/* ---------- window ---------- */
+.win{position:relative;overflow:hidden;background:var(--surface);color:var(--onSurface);border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.28);display:flex;flex-direction:column;font-size:14px;line-height:20px;outline:none}
+.titlebar{height:28px;flex:none;display:flex;align-items:center;gap:8px;padding:0 12px;background:var(--surfaceContainer);font-size:12px;color:var(--onSurfaceVariant);position:relative}
+.titlebar i{width:12px;height:12px;border-radius:50%;display:inline-block}
+.titlebar span{position:absolute;left:0;right:0;text-align:center;pointer-events:none}
+.body{flex:1;display:flex;min-height:0}
+.main{flex:1;display:flex;flex-direction:column;min-width:0;min-height:0;position:relative}
+:focus-visible{outline:3px solid var(--primary);outline-offset:2px}
+.win:focus-visible{outline:none}
+a.link{color:var(--primary);text-decoration:underline;text-underline-offset:2px;cursor:pointer}
+
+/* buttons (shape: full = M3 default, small = copy buttons) */
+.btn{height:40px;border-radius:9999px;padding:0 24px;font:500 14px/20px inherit;font-family:inherit;letter-spacing:.1px;border:0;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;box-sizing:border-box;background:transparent}
+.filled{background:var(--primary);color:var(--onPrimary)}
+.tonal{background:var(--secondaryContainer);color:var(--onSecondaryContainer)}
+.outlined{border:1px solid var(--outline);color:var(--primary)}
+.text{color:var(--primary);padding:0 12px}
+.danger{color:var(--error)}
+.filled.danger{background:var(--error);color:var(--onError)}
+.btn:hover:not(:disabled){background-image:linear-gradient(color-mix(in srgb,currentColor 8%,transparent),color-mix(in srgb,currentColor 8%,transparent))}
+.btn:disabled{background:color-mix(in srgb,var(--onSurface) 12%,transparent);color:color-mix(in srgb,var(--onSurface) 38%,transparent);cursor:not-allowed;border-color:transparent}
+.text:disabled{background:transparent}
+.outlined:disabled{background:transparent;border-color:color-mix(in srgb,var(--onSurface) 12%,transparent)}
+.btn.sm{height:28px;padding:0 10px;font-size:12px;line-height:16px}
+.copy{height:28px;min-width:44px;padding:0 10px;border-radius:8px;font-size:12px;line-height:16px;letter-spacing:.5px}
+.row.focused .copy{height:36px;min-width:52px}
+.copy.big{height:40px;min-width:56px;font-size:14px}
+.iconbtn{width:40px;height:40px;border-radius:50%;border:0;background:transparent;color:var(--onSurfaceVariant);display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+.iconbtn:hover{background:color-mix(in srgb,var(--onSurfaceVariant) 8%,transparent)}
+
+/* tooltips (TooltipArea + inverseSurface, like Hint.kt) */
+.tipw{position:relative;display:inline-flex}
+.tipw:hover::after,.tipw.show::after{content:attr(data-tip);position:absolute;left:50%;top:calc(100% + 6px);transform:translateX(-50%);background:var(--inverseSurface);color:var(--inverseOnSurface);font-size:12px;line-height:16px;font-weight:400;letter-spacing:.4px;padding:4px 8px;border-radius:4px;white-space:nowrap;z-index:50;pointer-events:none;text-align:left}
+.tipw.wide:hover::after,.tipw.wide.show::after{white-space:normal;width:280px}
+.tipw.up:hover::after,.tipw.up.show::after{top:auto;bottom:calc(100% + 6px)}
+.tipw.left:hover::after,.tipw.left.show::after{left:auto;right:0;transform:none}
+.tipw.right:hover::after,.tipw.right.show::after{left:calc(100% + 8px);top:50%;transform:translateY(-50%)}
+
+/* tabs version */
+.tabbar{display:flex;align-items:center;padding:0 16px 0 24px;border-bottom:1px solid var(--outlineVariant);height:48px;flex:none}
+.tab{height:48px;padding:0 16px;display:flex;align-items:center;gap:8px;font:500 14px/20px inherit;font-family:inherit;color:var(--onSurfaceVariant);border:0;background:none;cursor:pointer;position:relative}
+.tab.on{color:var(--primary)}
+.tab.on::after{content:'';position:absolute;left:12px;right:12px;bottom:0;height:3px;border-radius:3px 3px 0 0;background:var(--primary)}
+.tab:hover{background:color-mix(in srgb,var(--onSurface) 8%,transparent)}
+
+/* sidebar version */
+.side{width:220px;flex:none;background:var(--surfaceContainerLow);display:flex;flex-direction:column;padding:16px 12px;box-sizing:border-box;gap:4px}
+.side .appname{padding:4px 16px 16px}
+.nav{height:48px;border-radius:9999px;border:0;background:transparent;color:var(--onSurfaceVariant);display:flex;align-items:center;gap:12px;padding:0 16px;font:500 14px/20px inherit;font-family:inherit;cursor:pointer;text-align:left}
+.nav.on{background:var(--secondaryContainer);color:var(--onSecondaryContainer)}
+.nav:hover:not(.on){background:color-mix(in srgb,var(--onSurface) 8%,transparent)}
+.rail{width:80px;flex:none;background:var(--surfaceContainerLow);display:flex;flex-direction:column;align-items:center;padding:16px 0;gap:12px;box-sizing:border-box}
+.rnav{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;color:var(--onSurfaceVariant);width:76px;padding:0;font-family:inherit}
+.rnav .pill{width:56px;height:32px;border-radius:16px;display:flex;align-items:center;justify-content:center}
+.rnav.on .pill{background:var(--secondaryContainer);color:var(--onSecondaryContainer)}
+.rnav.on{color:var(--onSurface)}
+.rnav span.lm{text-align:center}
+.counter-card{background:var(--surfaceContainerHigh);border-radius:12px;padding:10px 12px;margin-bottom:8px}
+
+/* free version */
+.topbar{height:64px;flex:none;display:flex;align-items:center;padding:0 16px 0 24px;gap:16px}
+.seg{display:inline-flex;border:1px solid var(--outline);border-radius:9999px;overflow:hidden;height:40px;flex:none}
+.seg button{border:0;background:transparent;color:var(--onSurface);padding:0 16px;font:500 14px/20px inherit;font-family:inherit;cursor:pointer;display:flex;align-items:center;gap:6px;white-space:nowrap}
+.seg button+button{border-left:1px solid var(--outline)}
+.seg button.sel{background:var(--secondaryContainer);color:var(--onSecondaryContainer)}
+.seg button:hover:not(.sel){background:color-mix(in srgb,var(--onSurface) 8%,transparent)}
+
+/* notice */
+.notice{display:flex;align-items:center;gap:12px;margin:12px 24px 0;padding:4px 8px 4px 16px;border-radius:12px;min-height:48px;box-sizing:border-box}
+.notice.info{background:var(--secondaryContainer);color:var(--onSecondaryContainer)}
+.notice.err{background:var(--errorContainer);color:var(--onErrorContainer)}
+.notice .btn.text{color:inherit}
+
+/* connections */
+.content{flex:1;display:flex;flex-direction:column;min-height:0;position:relative;padding:0 24px 16px}
+.chead{display:flex;align-items:center;gap:12px;height:64px;flex:none}
+.twrap{flex:1;overflow:auto;border:1px solid var(--outlineVariant);border-radius:12px;background:var(--surfaceContainerLowest);min-height:0}
+.row{display:grid;align-items:stretch;min-height:40px;background:var(--surfaceContainerLowest)}
+.row.alt{background:var(--surfaceContainer)}
+.row.focused{background:var(--secondaryContainer);color:var(--onSecondaryContainer);min-height:76px;box-shadow:inset 4px 0 0 var(--primary)}
+.row.focused .muted{color:var(--onSecondaryContainer)}
+.row.mrow{min-height:52px}
+.thead{position:sticky;top:0;z-index:3;background:var(--surfaceContainerHigh);min-height:48px;color:var(--onSurfaceVariant)}
+.row.hov,.cell.colhov,.qrow.hov{background-image:linear-gradient(var(--hover),var(--hover))}
+.row.hov .cell.colhov{background-image:none}
+.cell{display:flex;align-items:center;justify-content:center;padding:4px 6px;box-sizing:border-box;gap:4px;min-width:0}
+.cell.conn{justify-content:center;flex-direction:column;align-items:flex-start;padding:4px 12px 4px 16px;gap:0}
+.cell.stack{flex-direction:column;gap:4px}
+.hc{font-size:12px;line-height:16px;font-weight:500;letter-spacing:.5px;text-align:center;hyphens:auto;overflow-wrap:anywhere}
+.marker{display:inline-flex;gap:4px;font-size:11px;line-height:16px;font-weight:500;letter-spacing:.5px;color:var(--onSurfaceVariant);padding:1px 6px;border:1px solid var(--outlineVariant);border-radius:4px}
+.marker .na{text-decoration:line-through}
+.cd{justify-content:flex-start;gap:12px;padding:0 12px}
+.track{flex:1;height:4px;border-radius:2px;background:var(--outlineVariant);overflow:hidden;min-width:60px}
+.track .bar{height:100%;background:var(--primary);border-radius:2px}
+.track.big{height:8px;border-radius:4px;flex:none;width:100%}
+.cbx{border:0;background:none;color:var(--primary);cursor:pointer;padding:0;margin-right:10px;display:inline-flex}
+.mline{display:flex;align-items:center}
+.counter{position:absolute;right:40px;bottom:30px;z-index:5;background:var(--surfaceContainerHigh);color:var(--onSurface);border-radius:12px;padding:8px 12px;box-shadow:0 2px 6px rgba(0,0,0,.18),0 1px 2px rgba(0,0,0,.2)}
+.empty{flex:1;display:flex;align-items:center;justify-content:center}
+.drop{display:flex;flex-direction:column;align-items:center;gap:12px;padding:40px 64px;border:2px dashed var(--outlineVariant);border-radius:16px;color:var(--onSurfaceVariant)}
+
+.free{flex:1;display:flex;gap:16px;min-height:0}
+.queue{width:320px;flex:none;overflow:auto;border:1px solid var(--outlineVariant);border-radius:12px;background:var(--surfaceContainerLowest)}
+.qrow{position:relative;height:40px;display:flex;align-items:center;gap:8px;padding:0 12px 0 16px;background:var(--surfaceContainerLowest);cursor:default}
+.qrow.alt{background:var(--surfaceContainer)}
+.qrow.focused{background:var(--secondaryContainer);color:var(--onSecondaryContainer);box-shadow:inset 4px 0 0 var(--primary)}
+.qrow .mini{position:absolute;left:16px;right:12px;bottom:4px;height:3px;border-radius:2px;background:var(--outlineVariant);overflow:hidden}
+.qrow .mini .bar{height:100%;background:var(--primary)}
+.card{flex:1;min-width:0;overflow:auto;background:var(--surfaceContainerLow);border-radius:16px;padding:24px;box-sizing:border-box;display:flex;flex-direction:column;gap:20px;position:relative}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px}
+.tile{display:flex;align-items:center;gap:12px;padding:8px 8px 8px 16px;min-height:56px;box-sizing:border-box;background:var(--surfaceContainerLowest);border-radius:12px}
+.tile:hover{background-image:linear-gradient(var(--hover),var(--hover))}
+.tile .tbtns{display:flex;gap:6px;flex:none}
+.bigcd{display:flex;flex-direction:column;gap:16px;padding:24px;background:var(--surfaceContainerLowest);border-radius:12px}
+
+/* templates */
+.tsplit{flex:1;display:flex;min-height:0;padding:16px 24px 16px 24px;gap:24px}
+.tlist{width:248px;flex:none;display:flex;flex-direction:column;background:var(--surfaceContainerLow);border-radius:16px;padding:8px;box-sizing:border-box;min-height:0}
+.tscroll{flex:1;overflow:auto;display:flex;flex-direction:column;gap:2px;min-height:0}
+.titem{padding:10px 12px;border-radius:12px;cursor:pointer;display:flex;flex-direction:column;gap:6px}
+.titem:hover:not(.sel){background:color-mix(in srgb,var(--onSurface) 8%,transparent)}
+.titem.sel{background:var(--secondaryContainer);color:var(--onSecondaryContainer)}
+.tmeta{display:flex;align-items:center;gap:4px}
+.badge{font-size:11px;line-height:14px;font-weight:600;letter-spacing:.5px;padding:1px 6px;border-radius:4px;border:1px solid var(--primary)}
+.badge.on{background:var(--primary);color:var(--onPrimary)}
+.badge.off{color:var(--onSurfaceVariant);border-color:var(--outline)}
+.wdot{width:8px;height:8px;border-radius:50%;background:var(--error);display:inline-block;margin-left:auto}
+.tmeta .warnw{margin-left:auto}
+.addzone{padding:8px 4px 4px;display:flex;flex-direction:column;gap:6px;border-top:1px solid var(--outlineVariant);margin-top:6px}
+.addzone .btn{width:100%}
+.editor{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px;overflow:auto}
+.namerow{display:flex;align-items:flex-start;gap:12px}
+fieldset.field{flex:1;margin:0;border:1px solid var(--outline);border-radius:4px;padding:0 12px 8px;min-width:0}
+fieldset.field legend{font-size:12px;line-height:16px;color:var(--onSurfaceVariant);padding:0 4px}
+fieldset.field.err{border:2px solid var(--error)}
+fieldset.field.err legend{color:var(--error)}
+fieldset.field:focus-within:not(.err){border:2px solid var(--primary)}
+fieldset.field:focus-within:not(.err) legend{color:var(--primary)}
+fieldset.field input{border:0;outline:0;background:transparent;color:var(--onSurface);font:400 16px/24px inherit;font-family:inherit;width:100%;padding:0}
+.support{display:flex;gap:6px;align-items:center;font-size:12px;line-height:16px;padding-left:16px}
+.support.err,.errline{color:var(--error)}
+.errline{display:flex;gap:6px;align-items:center}
+.ltabs{display:flex;border-bottom:1px solid var(--outlineVariant);margin-top:4px}
+textarea.ed{flex:1;min-height:150px;resize:none;border:1px solid var(--outline);border-radius:4px;background:transparent;color:var(--onSurface);font:400 16px/24px inherit;font-family:inherit;padding:12px 16px;outline:0}
+textarea.ed:focus{border:2px solid var(--primary);padding:11px 15px}
+.preview{background:var(--surfaceContainer);border-radius:12px;padding:12px 16px;white-space:pre-wrap}
+.tempty{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:var(--onSurfaceVariant);text-align:center}
+
+/* dialogs */
+.scrim{position:absolute;inset:0;background:color-mix(in srgb,var(--scrim) 32%,transparent);display:flex;align-items:center;justify-content:center;z-index:60}
+.dialog{background:var(--surfaceContainerHigh);color:var(--onSurface);border-radius:28px;padding:24px;max-width:560px;min-width:280px;box-sizing:border-box;display:flex;flex-direction:column;gap:16px;box-shadow:0 8px 24px rgba(0,0,0,.3)}
+.dact{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;margin-top:8px}
+</style>
+</head>
+<body>
+<div class="controls" id="controls"></div>
+<div class="legend">Every window below is live: click a row or use <b>↑ / ↓</b> to move the focused Connection · hover rows and template columns · click EN/FR to copy (3-second countdown, <b>Cancel</b> / <b>Validate now</b>) · <b>Tab</b> shows the keyboard focus ring · Reset, Dismiss, + Add, Delete and the editor work. Sidebar collapses to a rail under 1200 dp. Template names and Message text are user data and stay as typed when the UI language changes.</div>
+<div class="gallery" id="gallery"></div>
+<script>
+const ICON={
+folder:'M10 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z',
+info:'M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z',
+error:'M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z',
+people:'M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z',
+edit:'M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z',
+upload:'M9 16h6v-6h4l-7-7-7 7h4v6zm-4 2h14v2H5v-2z',
+del:'M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z',
+check:'M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z',
+sort:'M3 18h6v-2H3v2zM3 6v2h18V6H3zm0 7h12v-2H3v2z',
+restart:'M17.65 6.35A7.958 7.958 0 0 0 12 4a8 8 0 1 0 7.73 10h-2.08A5.99 5.99 0 0 1 12 18 6 6 0 1 1 12 6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z',
+cbx:'M19 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2zm-9 14-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z'};
+const ic=(n,s=20)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="${ICON[n]}"/></svg>`;
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+
+// UI copy. Existing keys come from strings.xml; keys after "NEW" are new copy (see EXPERIENCE.md#new-strings).
+const T={
+en:{cancel:'Cancel',hint:'We advise against sending more than 20–30 messages/day and 100–150 messages/week, to avoid getting blocked.',
+counter:(d,w)=>`Sent: ${d} in 24 h · ${w} in 7 days`,messagedAt:d=>`Messaged ${d}`,noName:'(no name in the Connections Export)',
+pending:n=>`Pending (${n})`,messaged:n=>`Messaged (${n})`,reset:'Reset',connCol:'Connection',alpha:'Alphabetical',exportOrder:'Export order',
+validate:'Validate now',tabT:'Message Template',tabC:'Connections',folder:'Open data folder',dismiss:'Dismiss',
+imp:'Import Connections Export…',drop:'or drop Connections.csv on this window',resetTitle:'Reset the connection list?',
+resetText:n=>`Either replace all Connections with a new Connections Export, or keep them and clear the ${n} Messaged marks. Message Templates are kept.`,
+chooseExport:'Choose new export…',clearMarks:'Clear Messaged marks',
+droppedText:(n,f,m)=>`Replace all ${n} Connections with those of ${f}? The ${m} Messaged marks are cleared. Message Templates are kept.`,
+replace:'Replace',max:n=>`You can have at most ${n} Message Templates`,add:'+ Add',name:'Name',del:'Delete',version:l=>`${l} version`,
+unknown:p=>`Unknown placeholder: ${p}`,noVersion:'Write an EN or FR version to save this Message Template.',previewFor:(f,l)=>`Preview for ${f} ${l}`,
+delTitle:n=>`Delete ${n}?`,delText:'Its EN and FR versions are deleted from the data folder.',
+// NEW
+blockedNoVersion:l=>`No ${l} version`,blockedMissing:f=>`Missing ${f}`,fFirst:'first name',fLast:'last name',fCompany:'company',
+focusToCopy:'Select this row to copy its Message',countdown:s=>`Messaged in ${s} s`,noUrl:'No profile URL in the Connections Export',
+warnNoVersion:'No EN or FR version yet',badgeOn:l=>`${l} version written`,badgeOff:l=>`${l} version missing`,
+imported:(n,f)=>`Imported ${n} Connections from ${f}`,allPending:'All Connections are Pending again',notExport:(f,m)=>`${f} is not a Connections Export: missing ${m}`,
+dupName:n=>`A Message Template named ${n} already exists`,nameRequired:'Name is required',nameLong:n=>`Name is longer than ${n} characters`,nameChars:'Use only letters, digits, spaces, - and _',
+emptyTitle:'No Message Template yet',emptyText:'Add one, then write its EN or FR version.'},
+fr:{cancel:'Annuler',hint:"Nous vous déconseillons de faire plus de 20 à 30 messages/jour, et 100 à 150 messages/semaine, pour ne pas risquer d'être bloqué.",
+counter:(d,w)=>`Envoyés : ${d} en 24 h · ${w} en 7 jours`,messagedAt:d=>`Message envoyé le ${d}`,noName:"(pas de nom dans l'export des relations)",
+pending:n=>`À contacter (${n})`,messaged:n=>`Contactées (${n})`,reset:'Réinitialiser',connCol:'Relation',alpha:'Alphabétique',exportOrder:"Ordre de l'export",
+validate:'Valider maintenant',tabT:'Modèle de message',tabC:'Relations',folder:'Ouvrir le dossier de données',dismiss:'Fermer',
+imp:"Importer l'export des relations…",drop:'ou déposez Connections.csv sur cette fenêtre',resetTitle:'Réinitialiser la liste des relations ?',
+resetText:n=>`Remplacez toutes les relations par un nouvel export, ou gardez-les et effacez les ${n} marques « contactée ». Les modèles de message sont conservés.`,
+chooseExport:'Choisir un nouvel export…',clearMarks:'Effacer les marques « contactée »',
+droppedText:(n,f,m)=>`Remplacer les ${n} relations par celles de ${f} ? Les ${m} marques « contactée » sont effacées. Les modèles de message sont conservés.`,
+replace:'Remplacer',max:n=>`Vous pouvez avoir au plus ${n} modèles de message`,add:'+ Ajouter',name:'Nom',del:'Supprimer',version:l=>`Version ${l}`,
+unknown:p=>`Variable inconnue : ${p}`,noVersion:'Écrivez une version EN ou FR pour enregistrer ce modèle de message.',previewFor:(f,l)=>`Aperçu pour ${f} ${l}`,
+delTitle:n=>`Supprimer ${n} ?`,delText:'Ses versions EN et FR sont supprimées du dossier de données.',
+blockedNoVersion:l=>`Pas de version ${l}`,blockedMissing:f=>`Manquant : ${f}`,fFirst:'prénom',fLast:'nom',fCompany:'entreprise',
+focusToCopy:'Sélectionnez cette ligne pour copier son message',countdown:s=>`Contactée dans ${s} s`,noUrl:"Pas d'URL de profil dans l'export des relations",
+warnNoVersion:"Aucune version EN ou FR pour l'instant",badgeOn:l=>`Version ${l} écrite`,badgeOff:l=>`Version ${l} manquante`,
+imported:(n,f)=>`${n} relations importées depuis ${f}`,allPending:'Toutes les relations sont de nouveau à contacter',notExport:(f,m)=>`${f} n'est pas un export des relations : il manque ${m}`,
+dupName:n=>`Un modèle de message nommé ${n} existe déjà`,nameRequired:'Le nom est obligatoire',nameLong:n=>`Le nom dépasse ${n} caractères`,nameChars:'Utilisez uniquement des lettres, chiffres, espaces, - et _',
+emptyTitle:'Aucun modèle de message',emptyText:'Ajoutez-en un, puis écrivez sa version EN ou FR.'}};
+
+const CONN=[['Grace','Hopper','Rear Admiral','US Navy',1],['Alan','Turing','Researcher','University of Manchester',1],
+['Katherine','Johnson','Mathematician','NASA',1],['Linus','Torvalds','Fellow','Linux Foundation',1],
+['Marie-Laure','Dubois-Lefèvre','Directrice de la stratégie numérique','Société Générale Investissements',1],
+['Hedy','Lamarr','Inventor','',1],['Tim','Berners-Lee','Founder','W3C',1],['Dennis','Ritchie','Engineer','Bell Labs',0],
+['','','','',1],['Barbara','Liskov','Professor','MIT',1],['Donald','Knuth','Professor Emeritus','Stanford University',1],
+['Frances','Allen','Fellow','IBM Research',1],['Ken','Thompson','Distinguished Engineer','Google',1],['Radia','Perlman','Fellow','Dell Technologies',1]]
+.map(([first,last,pos,company,url],i)=>({id:i,first,last,pos,company,url:!!url}));
+const MSG=[['Ada','Lovelace','Analyst','Analytical Engines Ltd','2026-12-31T09:12:04'],['Edsger','Dijkstra','Professor','University of Texas','2026-12-31T09:20:41'],
+['Jean','Sammet','Engineer','IBM','2026-12-30T18:02:10'],['John','von Neumann','Consultant','IAS','2026-12-30T17:55:00']]
+.map(([first,last,pos,company,at],i)=>({id:100+i,first,last,pos,company,url:true,at:new Date(at)}));
+const TPL=[
+{name:'Clients',en:'Happy New Year {firstName}! Thank you for your trust at {company} this year. Looking forward to 2027 together.',fr:'Bonne année {firstName} ! Merci pour votre confiance chez {company} cette année. Au plaisir de continuer en 2027.'},
+{name:'Former colleagues',en:'Happy New Year {firstName}! I hope 2027 brings you great projects.',fr:'Bonne année {firstName} ! Je te souhaite de beaux projets pour 2027.'},
+{name:'Recruiters',en:'Happy New Year {firstName}, and thank you for keeping in touch in 2026.',fr:''},
+{name:'Friends',en:"Happy New Year {firstName}! Let's catch up soon.",fr:'Bonne année {firstName} ! On se voit bientôt ?'},
+{name:'Mentors',en:'Happy New Year {firstName}. Your advice made a real difference this year, thank you.',fr:'Bonne année {firstName}. Tes conseils ont compté cette année, merci.'},
+{name:'Conference contacts',en:'',fr:'Bonne année {firstName} ! Ravi de notre échange cette année, à bientôt sur un salon.'},
+{name:'Freelance network',en:'Happy New Year {firstName}! Here is to a busy 2027.',fr:'Bonne année {firstName} ! Que 2027 soit bien remplie.'},
+{name:'Alumni',en:'Happy New Year {firstName} {lastName}!',fr:'Bonne année {firstName} {lastName} !'},
+{name:'Partners',en:'Happy New Year {firstName}! Great working with {company} in 2026.',fr:'Bonne année {firstName} ! Un plaisir de travailler avec {company} en 2026.'},
+{name:'Startup founders',en:'Happy New Year {firstName}, and good luck for 2027!',fr:'Bonne année {firstName}, et bonne chance pour 2027 !'}];
+const PH=['{firstName}','{lastName}','{company}'];
+const ADA={first:'Ada',last:'Lovelace',company:'Analytical Engines Ltd'};
+const MAX=10, CD_MS=3000;
+
+const STATES={empty:'No Connections yet',pending10:'Pending · 10 Message Templates (focused row, hover, countdown, disabled copy)',
+pending3:'Pending · 3 Message Templates (EN | FR on every row)',messaged:'Messaged list',noticeInfo:'Notice bar · info',noticeError:'Notice bar · error',
+reset:'Reset dialog',dropped:'Dropped-file Reset dialog',tplNormal:'Message Template · normal',tplErrors:'Message Template · errors',
+tplNoVersion:'Message Template · no version written',tplLimit:'Message Template · 10-template limit',tplDelete:'Message Template · delete confirmation',tplEmpty:'Message Template · no template yet'};
+const VERS={tabs:'Tabs',sidebar:'Sidebar',free:'Free (focus mode)'};
+
+const fill=(txt,c)=>txt.replaceAll('{firstName}',c.first).replaceAll('{lastName}',c.last).replaceAll('{company}',c.company);
+const unknownPh=txt=>[...new Set((txt.match(/\{[^{}]*\}/g)||[]).filter(p=>!PH.includes(p)))];
+function reason(c,t,l,L){const txt=t[l];if(!txt)return L.blockedNoVersion(l.toUpperCase());const m=[];
+ if(txt.includes('{firstName}')&&!c.first)m.push(L.fFirst);if(txt.includes('{lastName}')&&!c.last)m.push(L.fLast);if(txt.includes('{company}')&&!c.company)m.push(L.fCompany);
+ return m.length?L.blockedMissing(m.join(', ')):null}
+const cloneT=a=>a.map(t=>({...t}));
+
+function makeFrame(key,o){
+ const f={key,...o,tab:'C',view:'P',alpha:false,pending:CONN.map(c=>({...c})),messaged:MSG.map(c=>({...c})),templates:cloneT(TPL.slice(0,3)),
+  focusId:null,cd:{},hover:null,tip:null,notice:null,dialog:null,sent:{d:4,w:12},sel:0,tl:'en',draft:null};
+ const tpl6=()=>cloneT(TPL.slice(0,6));
+ switch(key){
+  case 'empty':f.pending=[];f.messaged=[];break;
+  case 'pending10':f.templates=cloneT(TPL);f.cd={2:{frozen:.55}};f.hover={r:0,c:2};f.tip='0:2:fr';break;
+  case 'pending3':f.hover={r:5,c:0};f.tip='5:0:en';break;
+  case 'messaged':f.view='M';f.hover={r:101,c:1};break;
+  case 'noticeInfo':f.notice={err:false,k:'imported',a:[14,'Connections.csv']};break;
+  case 'noticeError':f.notice={err:true,k:'notExport',a:['Basic_LinkedInDataExport.csv','First Name, URL']};break;
+  case 'reset':f.dialog='reset';break;
+  case 'dropped':f.dialog='dropped';break;
+  case 'tplNormal':f.tab='T';f.templates=tpl6();break;
+  case 'tplDelete':f.tab='T';f.templates=tpl6();f.dialog='delete';break;
+  case 'tplErrors':f.tab='T';f.templates=[...tpl6(),{name:'New template',en:'',fr:''},{name:'Partners',en:'Happy New Year {fistName}! Great working with {company} in 2026.',fr:TPL[8].fr}];
+   f.sel=7;f.draft='clients';break;
+  case 'tplNoVersion':f.tab='T';f.templates=[...tpl6(),{name:'New template',en:'',fr:''}];f.sel=6;break;
+  case 'tplLimit':f.tab='T';f.templates=cloneT(TPL);f.sel=9;break;
+  case 'tplEmpty':f.tab='T';f.templates=[];break;
+ }
+ return f;
+}
+
+const L_=f=>T[f.lang];
+function shown(f){const a=[...f.pending];if(f.alpha)a.sort((x,y)=>(`${x.first} ${x.last}`.trim()||'~').localeCompare(`${y.first} ${y.last}`.trim()||'~'));return a}
+function focused(f){const s=shown(f);if(!s.length)return null;if(!s.some(c=>c.id===f.focusId))f.focusId=s[0].id;return f.focusId}
+function cdState(f,id){const c=f.cd[id];if(!c)return null;const p=c.frozen!=null?c.frozen:Math.min(1,(performance.now()-c.start)/CD_MS);return {p,s:Math.max(1,Math.ceil((1-p)*CD_MS/1000))}}
+function layout(f){const side=f.version==='sidebar'?(f.W<1200?80:220):0;const avail=f.W-side-48-2-16/* 16 = vertical scrollbar */;const n=Math.max(1,f.templates.length);
+ const colW=Math.max(56,Math.min(180,Math.floor((avail-280)/n)));return {side,colW,fits:colW>=112}}
+
+/* ---------- render ---------- */
+function render(f){
+ const L=L_(f);const lay=layout(f);
+ const tb=`<div class="titlebar"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i><span>New Year Helper</span></div>`;
+ const notice=f.notice?`<div class="notice ${f.notice.err?'err':'info'}" role="${f.notice.err?'alert':'status'}">${ic(f.notice.err?'error':'info')}<span class="bm grow">${esc(L[f.notice.k](...(f.notice.a||[])))}</span><button class="btn text" data-act="dismiss">${L.dismiss}</button></div>`:'';
+ const hasConn=f.pending.length+f.messaged.length>0;
+ const counterInSide=f.version==='sidebar'&&lay.side===220;
+ const content=f.tab==='T'?templates(f,L):connections(f,L,lay,!counterInSide);
+ let html;
+ if(f.version==='tabs'){
+  html=`${tb}<div class="tabbar" role="tablist">${tabBtn(f,'T',L.tabT,'edit')}${tabBtn(f,'C',L.tabC,'people')}<div class="grow"></div><button class="btn text" data-act="folder">${ic('folder',18)}${L.folder}</button></div>${notice}${content}`;
+ }else if(f.version==='sidebar'){
+  const side=lay.side===220
+   ?`<nav class="side"><div class="appname tm">New Year Helper</div>${navBtn(f,'T',L.tabT,'edit')}${navBtn(f,'C',L.tabC,'people')}<div class="grow"></div>
+     ${f.tab==='C'&&hasConn?`<div class="counter-card bm"><span class="tipw wide up" data-tip="${esc(L.hint)}">${L.counter(f.sent.d,f.sent.w)}</span></div>`:''}
+     <button class="btn text" style="justify-content:flex-start;padding:0 16px" data-act="folder">${ic('folder',18)}<span class="ell">${L.folder}</span></button></nav>`
+   :`<nav class="rail">${railBtn(f,'T',L.tabT,'edit')}${railBtn(f,'C',L.tabC,'people')}<div class="grow"></div><span class="tipw right" data-tip="${esc(L.folder)}"><button class="iconbtn" data-act="folder" aria-label="${esc(L.folder)}">${ic('folder')}</button></span></nav>`;
+  html=`${tb}<div class="body">${side}<div class="main">${notice}${content}</div></div>`;
+ }else{
+  html=`${tb}<div class="topbar"><div class="tm">New Year Helper</div><div class="grow"></div><div class="seg" role="tablist">${segBtn(f.tab==='T','tab','T',L.tabT)}${segBtn(f.tab==='C','tab','C',L.tabC)}</div><div class="grow"></div><button class="btn text" data-act="folder">${ic('folder',18)}${L.folder}</button></div>${notice}${content}`;
+ }
+ f.el.innerHTML=html+dialog(f,L);
+ applyHover(f);
+ if(f.restore){const el=f.el.querySelector(`[data-in="${f.restore.id}"]`);if(el){el.focus();el.setSelectionRange(f.restore.pos,f.restore.pos)}f.restore=null}
+}
+const tabBtn=(f,v,label,icon)=>`<button class="tab ${f.tab===v?'on':''}" role="tab" aria-selected="${f.tab===v}" data-act="tab" data-v="${v}">${ic(icon,18)}${label}</button>`;
+const navBtn=(f,v,label,icon)=>`<button class="nav ${f.tab===v?'on':''}" data-act="tab" data-v="${v}">${ic(icon)}${label}</button>`;
+const railBtn=(f,v,label,icon)=>`<button class="rnav ${f.tab===v?'on':''}" data-act="tab" data-v="${v}"><span class="pill">${ic(icon)}</span><span class="lm">${label}</span></button>`;
+const segBtn=(sel,act,v,label)=>`<button class="${sel?'sel':''}" data-act="${act}" data-v="${v}" aria-pressed="${sel}">${sel?ic('check',18):''}${label}</button>`;
+
+function connections(f,L,lay,floatCounter){
+ if(!f.pending.length&&!f.messaged.length)
+  return `<div class="content"><div class="empty"><div class="drop">${ic('upload',40)}<button class="btn filled" data-act="import">${L.imp}</button><div class="bm">${L.drop}</div></div></div></div>`;
+ const head=`<div class="chead"><div class="seg">${segBtn(f.view==='P','view','P',L.pending(f.pending.length))}${segBtn(f.view==='M','view','M',L.messaged(f.messaged.length))}</div><div class="grow"></div>
+  ${f.view==='P'?`<div class="seg">${segBtn(!f.alpha,'sort','0',L.exportOrder)}${segBtn(f.alpha,'sort','1',L.alpha)}</div>`:''}
+  <button class="btn outlined" data-act="reset">${ic('restart',18)}${L.reset}</button></div>`;
+ const counter=floatCounter?`<div class="counter bm"><span class="tipw wide up left" data-tip="${esc(L.hint)}">${L.counter(f.sent.d,f.sent.w)}</span></div>`:'';
+ const body=(f.version==='free'&&f.view==='P')?freeBody(f,L):table(f,L,lay);
+ return `<div class="content">${head}${body}${counter}</div>`;
+}
+
+function nameNode(c,L,cls=''){const n=`${c.first} ${c.last}`.trim()||L.noName;
+ return c.url?`<a class="link ${cls}" data-act="profile" data-r="${c.id}">${esc(n)}</a>`:`<span class="tipw" data-tip="${esc(L.noUrl)}"><span class="${cls}">${esc(n)}</span></span>`}
+function copyBtns(f,L,c,ti,kind){const t=f.templates[ti];return ['en','fr'].map(l=>{const r=reason(c,t,l,L);const key=`${c.id}:${ti}:${l}`;
+ const b=`<button class="btn copy ${kind}" ${r?'disabled':''} data-act="copy" data-r="${c.id}" data-t="${ti}" data-l="${l}" aria-label="${esc(t.name)} ${l.toUpperCase()}">${l.toUpperCase()}</button>`;
+ return r?`<span class="tipw ${f.tip===key?'show':''}" data-tip="${esc(r)}">${b}</span>`:b}).join('')}
+function marker(f,L,c,ti,tip){const t=f.templates[ti];const m=`<span class="marker">${['en','fr'].map(l=>`<span class="${reason(c,t,l,L)?'na':''}">${l.toUpperCase()}</span>`).join('')}</span>`;
+ return tip?`<span class="tipw" data-tip="${esc(L.focusToCopy)}">${m}</span>`:m}
+function cdBlock(f,L,id,size){const s=cdState(f,id);const sm=size==='sm';
+ return `<div class="track"><div class="bar" data-cdbar="${id}" style="width:${s.p*100}%"></div></div><span class="${sm?'bs':'bm'} num" data-cdtxt="${id}">${L.countdown(s.s)}</span>
+  <button class="btn text ${sm?'sm':''}" data-act="cancel" data-r="${id}">${L.cancel}</button><button class="btn text ${sm?'sm':''}" data-act="validate" data-r="${id}">${L.validate}</button>`}
+
+function table(f,L,lay){
+ const n=f.templates.length;const cols=`grid-template-columns:minmax(280px,1fr)${n?` repeat(${n},${lay.colW}px)`:''}`;
+ const hdr=`<div class="row thead" style="${cols}"><div class="cell conn lm">${L.connCol}</div>${f.templates.map((t,i)=>`<div class="cell hc" data-c="${i}" title="${esc(t.name)}"><span class="clamp2">${esc(t.name)}</span></div>`).join('')}</div>`;
+ const P=f.view==='P';const list=P?shown(f):f.messaged;const fid=P?focused(f):null;
+ const rows=list.map((c,i)=>{const foc=c.id===fid;const cd=P&&f.cd[c.id];
+  let connCell;
+  if(!P) connCell=`<div class="cell conn"><div class="mline"><button class="cbx" role="checkbox" aria-checked="true" data-act="unmark" data-r="${c.id}" aria-label="Pending">${ic('cbx')}</button><div><div class="bm">${nameNode(c,L)}${c.company?` · ${esc(c.company)}`:''}</div><div class="bs muted">${L.messagedAt(fmtDate(c.at,f.lang))}</div></div></div></div>`;
+  else if(foc) connCell=`<div class="cell conn"><div class="tm ell" style="max-width:100%">${nameNode(c,L)}</div><div class="bm muted ell" style="max-width:100%">${esc([c.pos,c.company].filter(Boolean).join(' · '))}</div></div>`;
+  else connCell=`<div class="cell conn"><div class="bm ell" style="max-width:100%">${nameNode(c,L)}${c.company?` · ${esc(c.company)}`:''}</div></div>`;
+  let tcells;
+  if(cd) tcells=`<div class="cell cd" style="grid-column:2/-1">${cdBlock(f,L,c.id,foc?'md':'sm')}</div>`;
+  else tcells=f.templates.map((t,ti)=>{
+   if(lay.fits) return `<div class="cell" data-c="${ti}">${copyBtns(f,L,c,ti,foc?'filled':'outlined')}</div>`;
+   if(foc) return `<div class="cell stack" data-c="${ti}">${copyBtns(f,L,c,ti,'filled')}</div>`;
+   return `<div class="cell" data-c="${ti}">${marker(f,L,c,ti,P)}</div>`}).join('');
+  return `<div class="row ${i%2?'alt':''} ${foc?'focused':''} ${P?'':'mrow'}" style="${cols}" data-r="${c.id}" ${P?'data-act="focusrow"':''}>${connCell}${tcells}</div>`}).join('');
+ return `<div class="twrap" role="grid">${hdr}${rows}</div>`;
+}
+
+function freeBody(f,L){
+ const list=shown(f);const fid=focused(f);const c=list.find(x=>x.id===fid);
+ const q=list.map((x,i)=>{const s=cdState(f,x.id);return `<div class="qrow ${i%2?'alt':''} ${x.id===fid?'focused':''}" data-r="${x.id}" data-act="focusrow">
+   <span class="bm ell grow">${esc(`${x.first} ${x.last}`.trim()||L.noName)}${x.company?` <span class="muted">· ${esc(x.company)}</span>`:''}</span>
+   ${s?`<span class="bs num" data-cdtxt="${x.id}">${L.countdown(s.s)}</span><div class="mini"><div class="bar" data-cdbar="${x.id}" style="width:${s.p*100}%"></div></div>`:''}</div>`}).join('');
+ let card='';
+ if(c){const cd=f.cd[c.id];const s=cd&&cdState(f,c.id);
+  card=`<section class="card"><div><div class="hs">${nameNode(c,L)}</div><div class="bl muted">${esc([c.pos,c.company].filter(Boolean).join(' · '))}</div></div>
+  ${cd?`<div class="bigcd"><div class="track big"><div class="bar" data-cdbar="${c.id}" style="width:${s.p*100}%"></div></div><div class="tm num" data-cdtxt="${c.id}">${L.countdown(s.s)}</div>
+     <div style="display:flex;gap:8px"><button class="btn outlined" data-act="cancel" data-r="${c.id}">${L.cancel}</button><button class="btn filled" data-act="validate" data-r="${c.id}">${L.validate}</button></div></div>`
+   :`<div class="tiles">${f.templates.map((t,ti)=>`<div class="tile"><div class="ts clamp2 grow">${esc(t.name)}</div><div class="tbtns">${copyBtns(f,L,c,ti,'filled big')}</div></div>`).join('')}</div>`}</section>`}
+ return `<div class="free"><div class="queue" role="listbox">${q}</div>${card}</div>`;
+}
+
+function templates(f,L){
+ const ts=f.templates;const t=ts[f.sel];
+ const items=ts.map((x,i)=>{const unk=unknownPh((x.en||'')+(x.fr||''));const warn=!x.en&&!x.fr?L.warnNoVersion:unk.length?L.unknown(unk.join(', ')):null;
+  return `<div class="titem ${i===f.sel?'sel':''}" data-act="sel" data-i="${i}" tabindex="0"><div class="ts clamp2">${esc(x.name)}</div>
+   <div class="tmeta">${badge(L,'EN',!!x.en)}${badge(L,'FR',!!x.fr)}${warn?`<span class="tipw left warnw" data-tip="${esc(warn)}"><span class="wdot" role="img" aria-label="${esc(warn)}"></span></span>`:''}</div></div>`}).join('');
+ const full=ts.length>=MAX;
+ const list=`<div class="tlist"><div class="tscroll">${items}</div><div class="addzone"><button class="btn tonal" data-act="add" ${full?'disabled':''}>${L.add}</button>${full?`<div class="bs muted" style="padding:0 8px">${L.max(MAX)}</div>`:''}</div></div>`;
+ if(!t) return `<div class="tsplit">${list}<div class="tempty"><div class="tl" style="color:var(--onSurface)">${L.emptyTitle}</div><div class="bm">${L.emptyText}</div></div></div>`;
+ const draft=f.draft??t.name;const nerr=nameErr(f,L);const txt=t[f.tl]||'';const unk=unknownPh(txt);
+ const prevTxt=txt&&!unk.length?fill(txt,ADA):'';
+ const ed=`<div class="editor">
+  <div class="namerow"><fieldset class="field ${nerr?'err':''}"><legend>${L.name}</legend><input data-in="name" value="${esc(draft)}" aria-invalid="${!!nerr}"></fieldset>
+   <button class="btn text danger" style="margin-top:8px" data-act="askdel">${ic('del',18)}${L.del}</button></div>
+  ${nerr?`<div class="support err">${ic('error',16)}${esc(nerr)}</div>`:''}
+  <div class="ltabs" role="tablist">${['en','fr'].map(l=>`<button class="tab ${f.tl===l?'on':''}" role="tab" aria-selected="${f.tl===l}" data-act="ltab" data-v="${l}">${L.version(l.toUpperCase())}</button>`).join('')}</div>
+  <textarea class="ed" data-in="text" aria-label="${L.version(f.tl.toUpperCase())}">${esc(txt)}</textarea>
+  ${unk.length?`<div class="errline bm">${ic('error',18)}${esc(L.unknown(unk.join(', ')))}</div>`:''}
+  ${!t.en&&!t.fr?`<div class="errline bm">${ic('error',18)}${L.noVersion}</div>`:''}
+  ${prevTxt?`<div class="preview"><div class="ts">${L.previewFor(ADA.first,ADA.last)}</div><div class="bm">${esc(prevTxt)}</div></div>`:''}
+ </div>`;
+ return `<div class="tsplit">${list}${ed}</div>`;
+}
+const badge=(L,l,on)=>`<span class="tipw" data-tip="${esc(on?L.badgeOn(l):L.badgeOff(l))}"><span class="badge ${on?'on':'off'}">${l}</span></span>`;
+function nameErr(f,L){const n=f.draft;if(n==null)return null;if(!n)return L.nameRequired;if(n.length>30)return L.nameLong(30);if(!/^[A-Za-z0-9 _-]+$/.test(n))return L.nameChars;
+ const cur=f.templates[f.sel].name;if(f.templates.some(t=>t.name.toLowerCase()===n.toLowerCase()&&t.name!==cur))return L.dupName(n);return null}
+
+function dialog(f,L){
+ if(!f.dialog)return '';
+ const d=(title,text,btns)=>`<div class="scrim"><div class="dialog" role="dialog" aria-modal="true"><div class="hs">${esc(title)}</div><div class="bm muted">${esc(text)}</div><div class="dact">${btns}</div></div></div>`;
+ const cancel=`<button class="btn text" data-act="dlgclose">${L.cancel}</button>`;
+ if(f.dialog==='reset')return d(L.resetTitle,L.resetText(f.messaged.length),`${cancel}<button class="btn text" data-act="dlgclear">${L.clearMarks}</button><button class="btn text" data-act="dlgimport">${L.chooseExport}</button>`);
+ if(f.dialog==='dropped')return d(L.resetTitle,L.droppedText(f.pending.length+f.messaged.length,'Connections (1).csv',f.messaged.length),`${cancel}<button class="btn text" data-act="dlgimport">${L.replace}</button>`);
+ if(f.dialog==='delete'){const t=f.templates[f.sel];return d(L.delTitle(t.name),L.delText,`${cancel}<button class="btn filled danger" data-act="dlgdelete">${L.del}</button>`)}
+ return '';
+}
+const fmtDate=(d,lang)=>new Intl.DateTimeFormat(lang==='fr'?'fr-FR':'en-US',{dateStyle:'medium',timeStyle:'medium'}).format(d);
+
+/* ---------- behaviour ---------- */
+function applyHover(f){
+ f.el.querySelectorAll('.hov,.colhov').forEach(e=>e.classList.remove('hov','colhov'));
+ if(!f.hover)return;
+ f.el.querySelector(`[data-r="${f.hover.r}"].row,[data-r="${f.hover.r}"].qrow`)?.classList.add('hov');
+ if(f.hover.c!=null&&f.tab==='C'&&!(f.version==='free'&&f.view==='P'))f.el.querySelectorAll(`.cell[data-c="${f.hover.c}"]`).forEach(e=>e.classList.add('colhov'));
+}
+function finish(f,id){
+ delete f.cd[id];const i=f.pending.findIndex(c=>c.id===id);if(i<0)return;
+ const s=shown(f);const si=s.findIndex(c=>c.id===id);
+ if(f.focusId===id){const next=s[si+1]||s[si-1];f.focusId=next?next.id:null}
+ const [c]=f.pending.splice(i,1);f.messaged.unshift({...c,at:new Date()});f.sent.d++;f.sent.w++;render(f);
+}
+function act(f,el,ev){
+ const a=el.dataset.act,v=el.dataset.v,r=el.dataset.r!=null?+el.dataset.r:null;
+ switch(a){
+  case 'tab':f.tab=v;break;
+  case 'view':f.view=v;break;
+  case 'sort':f.alpha=v==='1';break;
+  case 'reset':f.dialog='reset';break;
+  case 'dlgclose':f.dialog=null;break;
+  case 'dlgclear':f.pending=[...f.pending,...f.messaged.map(({at,...c})=>c)].sort((a,b)=>a.id-b.id);f.messaged=[];f.dialog=null;f.notice={err:false,k:'allPending'};break;
+  case 'dlgimport':case 'import':f.pending=CONN.map(c=>({...c}));f.messaged=[];f.cd={};f.dialog=null;f.notice={err:false,k:'imported',a:[CONN.length,'Connections.csv']};break;
+  case 'dlgdelete':f.templates.splice(f.sel,1);f.sel=Math.max(0,f.sel-1);f.draft=null;f.dialog=null;break;
+  case 'dismiss':f.notice=null;break;
+  case 'focusrow':f.focusId=r;f.el.focus({preventScroll:true});break;
+  case 'profile':f.focusId=r;break; // the real app opens the profile in the browser
+  case 'copy':f.focusId=r;f.cd[r]={start:performance.now()};break;
+  case 'cancel':delete f.cd[r];break;
+  case 'validate':finish(f,r);return;
+  case 'unmark':{const i=f.messaged.findIndex(c=>c.id===r);const [{at,...c}]=f.messaged.splice(i,1);f.pending.push(c);f.pending.sort((a,b)=>a.id-b.id);break}
+  case 'sel':f.sel=+el.dataset.i;f.draft=null;break;
+  case 'ltab':f.tl=v;break;
+  case 'add':{let n='New template',k=2;while(f.templates.some(t=>t.name===n))n=`New template ${k++}`;f.templates.push({name:n,en:'',fr:''});f.sel=f.templates.length-1;f.draft=null;break}
+  case 'askdel':f.dialog='delete';break;
+  case 'folder':return;
+  default:return;
+ }
+ f.tip=null;render(f);
+}
+function mount(f){
+ f.el.addEventListener('click',ev=>{if(ev.target.closest('input,textarea'))return;const el=ev.target.closest('[data-act]');if(el&&!el.disabled)act(f,el,ev)});
+ f.el.addEventListener('mouseover',ev=>{const row=ev.target.closest('[data-r].row,[data-r].qrow');const cell=ev.target.closest('[data-c]');
+  const h=row?{r:row.dataset.r,c:cell?cell.dataset.c:null}:(cell&&cell.closest('.thead')?{r:null,c:cell.dataset.c}:null);
+  if(f.tip){f.tip=null;f.el.querySelectorAll('.tipw.show').forEach(e=>e.classList.remove('show'))}
+  f.hover=h;applyHover(f)});
+ f.el.addEventListener('mouseleave',()=>{f.hover=null;applyHover(f)});
+ f.el.addEventListener('keydown',ev=>{
+  if(ev.target.closest('input,textarea'))return;
+  if(f.tab==='C'&&f.view==='P'&&(ev.key==='ArrowDown'||ev.key==='ArrowUp')&&!f.dialog){
+   const s=shown(f);let i=s.findIndex(c=>c.id===focused(f));i=Math.max(0,Math.min(s.length-1,i+(ev.key==='ArrowDown'?1:-1)));f.focusId=s[i]?.id;ev.preventDefault();render(f);
+   f.el.querySelector('.focused')?.scrollIntoView({block:'nearest'})}
+  if(ev.key==='Escape'&&f.dialog){f.dialog=null;render(f)}});
+ f.el.addEventListener('input',ev=>{const k=ev.target.dataset.in;if(!k)return;const t=f.templates[f.sel];
+  if(k==='name'){f.draft=ev.target.value;if(!nameErr(f,L_(f)))t.name=f.draft}
+  else t[f.tl]=ev.target.value;
+  f.restore={id:k,pos:ev.target.selectionStart};render(f)});
+ render(f);
+}
+function tick(){const now=performance.now();
+ for(const f of FRAMES){for(const id in f.cd){const c=f.cd[id];if(c.frozen!=null)continue;const p=Math.min(1,(now-c.start)/CD_MS);
+  if(p>=1){finish(f,+id);continue}
+  f.el.querySelectorAll(`[data-cdbar="${id}"]`).forEach(e=>e.style.width=`${p*100}%`);
+  f.el.querySelectorAll(`[data-cdtxt="${id}"]`).forEach(e=>e.textContent=L_(f).countdown(Math.ceil((1-p)*CD_MS/1000)))}}
+ requestAnimationFrame(tick)}
+
+/* ---------- gallery controls ---------- */
+const G={version:'tabs',theme:'both',lang:'en',W:1000,state:'all',zoom:.55};
+// deep link, e.g. #version=free&state=pending10&theme=dark&zoom=1
+for(const [k,v] of new URLSearchParams(location.hash.slice(1)))if(k in G)G[k]=(k==='W'||k==='zoom')?+v:v;
+let FRAMES=[];
+function controls(){
+ const grp=(label,key,opts)=>`<div class="grp"><b>${label}</b>${opts.map(([v,t])=>`<button class="${G[key]==v?'on':''}" data-k="${key}" data-v="${v}">${t}</button>`).join('')}</div>`;
+ document.getElementById('controls').innerHTML=
+  grp('Version','version',Object.entries(VERS))+grp('Theme','theme',[['light','Light'],['dark','Dark'],['both','Both']])+
+  grp('UI language','lang',[['en','EN'],['fr','FR']])+grp('Window','W',[[1000,'1000×650'],[1280,'1280×800']])+
+  grp('Zoom','zoom',[[.4,'40%'],[.55,'55%'],[.75,'75%'],[1,'100%']])+
+  `<div class="grp"><b>State</b><select id="st"><option value="all">All states</option>${Object.entries(STATES).map(([k,t])=>`<option value="${k}" ${G.state===k?'selected':''}>${t}</option>`).join('')}</select></div>`;
+}
+function build(){
+ controls();const gal=document.getElementById('gallery');gal.innerHTML='';FRAMES=[];
+ const keys=G.state==='all'?Object.keys(STATES):[G.state];const themes=G.theme==='both'?['light','dark']:[G.theme];const H=G.W===1000?650:800;
+ for(const k of keys)for(const th of themes){
+  const fig=document.createElement('figure');fig.innerHTML=`<figcaption>${VERS[G.version]} · ${th} · ${G.lang.toUpperCase()} · ${STATES[k]}</figcaption>`;
+  const el=document.createElement('div');el.className=`win ${th}`;el.tabIndex=0;el.lang=G.lang;el.style.cssText=`width:${G.W}px;height:${H}px;zoom:${G.zoom}`;
+  fig.appendChild(el);gal.appendChild(fig);
+  const f=makeFrame(k,{version:G.version,theme:th,lang:G.lang,W:G.W});f.el=el;FRAMES.push(f);mount(f)}
+}
+document.getElementById('controls').addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(!b)return;const k=b.dataset.k;
+ G[k]=k==='W'?+b.dataset.v:k==='zoom'?+b.dataset.v:b.dataset.v;build()});
+document.getElementById('controls').addEventListener('change',e=>{if(e.target.id==='st'){G.state=e.target.value;if(G.state!=='all'&&G.zoom<.75)G.zoom=1;build()}});
+build();requestAnimationFrame(tick);
+</script>
+</body>
+</html>
