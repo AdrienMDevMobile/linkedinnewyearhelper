@@ -4,8 +4,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -22,13 +22,20 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.linkedinnewyearhelper.data.models.Language
 import com.example.linkedinnewyearhelper.data.models.PLACEHOLDERS
+import com.example.linkedinnewyearhelper.view.theme.focusRing
 import com.example.linkedinnewyearhelper.view.view.shared.MaterialThemeOnGray
 import com.example.linkedinnewyearhelper.view.view.shared.previewTemplates
 import linkedinnewyearhelper.shared.generated.resources.*
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
-internal fun TemplateVersionTextEditor(templateName: String, language: Language, saved: String, onSetText: (String) -> Unit) {
+internal fun TemplateVersionTextEditor(
+    templateName: String,
+    language: Language,
+    saved: String,
+    onSetText: (String) -> Unit,
+    modifier: Modifier = Modifier,
+) {
     // the text field keeps its own buffer: it must be updated synchronously, and the uiState arrives a frame later
     var value by remember(templateName, language) { mutableStateOf(TextFieldValue(saved, TextRange(saved.length))) }
     var everFocused by remember(templateName, language) { mutableStateOf(false) }
@@ -36,10 +43,10 @@ internal fun TemplateVersionTextEditor(templateName: String, language: Language,
         if (new.text != value.text) onSetText(new.text) // not on cursor-only moves
         value = new
     }
-    Column {
-        Row(Modifier.padding(vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+    Column(modifier) {
+        Row(Modifier.padding(vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
             PLACEHOLDERS.forEach { token ->
-                OutlinedButton(onClick = {
+                OutlinedButton(modifier = Modifier.focusRing(), onClick = {
                     val range = if (everFocused) value.selection else TextRange(value.text.length)
                     val text = value.text.replaceRange(range.min, range.max, token)
                     edit(TextFieldValue(text, TextRange(range.min + token.length)))
@@ -50,7 +57,7 @@ internal fun TemplateVersionTextEditor(templateName: String, language: Language,
             value = value,
             onValueChange = ::edit,
             label = { Text(stringResource(Res.string.templates_version, language.name)) },
-            modifier = Modifier.fillMaxWidth().height(180.dp).onFocusChanged { if (it.isFocused) everFocused = true },
+            modifier = Modifier.fillMaxWidth().weight(1f).onFocusChanged { if (it.isFocused) everFocused = true },
         )
     }
 }
@@ -61,12 +68,14 @@ private fun PreviewTemplateVersionTextEditor() = MaterialThemeOnGray {
     TemplateVersionTextEditor(
         previewTemplates[0].name,
         Language.EN,
-        previewTemplates[0].versions.getValue(Language.EN)
-    ) {}
+        previewTemplates[0].versions.getValue(Language.EN),
+        onSetText = {},
+        Modifier.size(600.dp, 300.dp),
+    )
 }
 
 @Preview
 @Composable
 private fun PreviewTemplateVersionTextEditorEmpty() = MaterialThemeOnGray {
-    TemplateVersionTextEditor("New year", Language.FR, ""){}
+    TemplateVersionTextEditor("New year", Language.FR, "", onSetText = {}, Modifier.size(600.dp, 300.dp))
 }

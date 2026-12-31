@@ -13,3 +13,6 @@ local.properties
 .idea/*
 # Shared code style (star import for generated resources)
 !.idea/codeStyles/
+
+_bmad/scripts/
+_bmad/method/scripts/

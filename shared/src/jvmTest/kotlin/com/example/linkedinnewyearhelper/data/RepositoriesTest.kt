@@ -2,6 +2,7 @@
 
 package com.example.linkedinnewyearhelper.data
 
+import com.example.linkedinnewyearhelper.data.error.ImportError
 import com.example.linkedinnewyearhelper.data.models.Language
 import com.example.linkedinnewyearhelper.data.models.MessageTemplate
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -13,6 +14,7 @@ import java.nio.file.Files
 import java.time.Instant
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertIs
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
@@ -29,7 +31,23 @@ class RepositoriesTest {
         assertNull(repo.import(exportFile(dir)))
         repo.setMessaged(repo.connections.value[1], now)
 
-        assertEquals(listOf("Hélène" to null, "Bob" to now), connections().connections.value.map { it.firstName to it.messagedAt })
+        assertEquals(
+            listOf(Triple("Hélène", null, "CTO, Founder"), Triple("Bob", now, "Dev")),
+            connections().connections.value.map { Triple(it.firstName, it.messagedAt, it.position) },
+        )
+    }
+
+    @Test
+    fun `a connections file saved before v2, without the position column, still loads`() = runTest {
+        File(dir, "connections.csv").writeText("firstName,lastName,url,company,messagedAt\nAnn,Lee,u0,Acme,2027-01-01T10:00:00Z\nBob,Ray,u1,,\n")
+
+        val repo = connections()
+
+        assertNull(repo.loadError)
+        assertEquals(
+            listOf(Triple("Ann", now, ""), Triple("Bob", null, "")),
+            repo.connections.value.map { Triple(it.firstName, it.messagedAt, it.position) },
+        )
     }
 
     @Test
@@ -37,7 +55,9 @@ class RepositoriesTest {
         val repo = connections()
         repo.import(exportFile(dir))
 
-        assertEquals("missing First Name, Last Name, URL", repo.import(exportFile(dir, "Name,Email\nAlice,a@x.com\n"))?.substringAfter("Export: "))
+        val bad = exportFile(dir, "Name,Email\nAlice,a@x.com\n")
+        assertEquals(ImportError.NotAnExport(bad.name, listOf("First Name", "Last Name", "URL")), repo.import(bad))
+        assertIs<ImportError.Unreadable>(repo.import(File(dir, "no-such-file.csv")))
         assertEquals(2, connections().connections.value.size)
     }
 
@@ -88,10 +108,10 @@ class RepositoriesTest {
     @Test
     fun `creating and renaming check the name, an empty or deleted Message Template is not saved`() = runTest {
         val repo = templates()
-        assertEquals("Name is required", repo.create(""))
+        assertEquals(NameError.Required, repo.create(""))
         (1..10).forEach { assertNull(repo.create("T$it")) }
-        assertEquals("You can have at most 10 Message Templates", repo.create("Eleventh"))
-        assertEquals("A Message Template named T3 already exists", repo.rename("T2", "T3"))
+        assertEquals(NameError.TooMany(10), repo.create("Eleventh"))
+        assertEquals(NameError.Duplicate("T3"), repo.rename("T2", "T3"))
         assertNull(repo.rename("T2", "Renamed"))
 
         repo.setText("T1", Language.EN, "Hi")

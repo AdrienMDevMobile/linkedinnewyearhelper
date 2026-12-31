@@ -1,5 +1,6 @@
 package com.example.linkedinnewyearhelper.data
 
+import com.example.linkedinnewyearhelper.data.error.ImportError
 import com.example.linkedinnewyearhelper.data.models.Connection
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
@@ -28,13 +29,15 @@ class ConnectionRepository(private val source: FileConnectionDataSource) {
     val resets: Flow<Unit>
         field = MutableSharedFlow<Unit>()
 
-    suspend fun import(export: File): String? {
+    suspend fun import(export: File): ImportError? {
         val parsed = try {
             parseExport(export.name, source.readExport(export))
         } catch (e: CancellationException) {
             throw e
+        } catch (e: NotAConnectionsExport) {
+            return ImportError.NotAnExport(e.fileName, e.missing)
         } catch (e: Exception) {
-            return e.message ?: "Could not read ${export.name}"
+            return ImportError.Unreadable(e.message ?: e.toString())
         }
         resets.emit(Unit)
         save { parsed }

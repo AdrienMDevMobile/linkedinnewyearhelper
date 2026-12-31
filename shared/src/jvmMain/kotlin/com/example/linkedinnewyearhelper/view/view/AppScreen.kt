@@ -1,25 +1,25 @@
-package com.example.linkedinnewyearhelper.view
+package com.example.linkedinnewyearhelper.view.view
 
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.example.linkedinnewyearhelper.view.onFileDrop
+import com.example.linkedinnewyearhelper.view.pickExport
 import com.example.linkedinnewyearhelper.view.view.connections.ConnectionsScreen
+import com.example.linkedinnewyearhelper.view.view.global.EmptyImport
+import com.example.linkedinnewyearhelper.view.view.global.NoticeBar
+import com.example.linkedinnewyearhelper.view.view.global.SIDEBAR_COLLAPSED
+import com.example.linkedinnewyearhelper.view.view.global.Sidebar
 import com.example.linkedinnewyearhelper.view.view.templates.TemplatesScreen
 import com.example.linkedinnewyearhelper.view.viewmodel.ConnectionsViewModel
 import com.example.linkedinnewyearhelper.view.viewmodel.HelperViewModel
@@ -32,6 +32,8 @@ import java.awt.Desktop
 import java.awt.Frame
 import java.io.File
 
+const val APP_NAME = "New Year Helper" // a name, not translated
+
 @Composable
 fun AppScreen(
     helper: HelperViewModel,
@@ -41,63 +43,31 @@ fun AppScreen(
     window: Frame,
 ) {
     val state by helper.uiState.collectAsState()
+    val openDataFolder = { Desktop.getDesktop().open(dataDir) }
 
     Surface(Modifier.fillMaxSize().onFileDrop(helper::receive)) {
-        Column(Modifier.padding(16.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                PrimaryTabRow(
-                    selectedTabIndex = state.tab.ordinal,
-                    modifier = Modifier.weight(1f)
-                ) {
-                    Tab(
-                        state.tab == Tab.TEMPLATES,
-                        onClick = { helper.selectTab(Tab.TEMPLATES) },
-                        text = { Text(stringResource(Res.string.tab_templates)) })
-                    Tab(
-                        state.tab == Tab.CONNECTIONS,
-                        onClick = { helper.selectTab(Tab.CONNECTIONS) },
-                        text = { Text(stringResource(Res.string.tab_connections)) })
-                }
-                TextButton(onClick = { Desktop.getDesktop().open(dataDir) }) {
-                    Text(
-                        stringResource(
-                            Res.string.open_data_folder
-                        )
-                    )
-                }
-            }
-            state.notice?.let { notice ->
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        notice.text,
-                        color = if (notice.isError) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface,
-                        modifier = Modifier.weight(1f),
-                    )
-                    TextButton(onClick = helper::dismissNotice) { Text(stringResource(Res.string.dismiss)) }
-                }
-            }
-            when (state.tab) {
-                Tab.TEMPLATES -> TemplatesScreen(templatesViewModel)
-                Tab.CONNECTIONS -> if (state.connectionCount == 0) {
-                    Column(
-                        Modifier.fillMaxSize(),
-                        Arrangement.Center,
-                        Alignment.CenterHorizontally
-                    ) {
-                        Button(onClick = { pickExport(window)?.let(helper::import) }) {
-                            Text(
-                                stringResource(Res.string.import_export)
-                            )
-                        }
-                        Text(
-                            stringResource(Res.string.import_drop_hint),
-                            Modifier.padding(top = 8.dp)
-                        )
+        Box {
+            Column(
+                Modifier.fillMaxSize()
+                    .padding(start = SIDEBAR_COLLAPSED + 24.dp, end = 24.dp, bottom = 16.dp)
+            ) {
+                state.notice?.let { NoticeBar(it, helper::dismissNotice) }
+                when (state.tab) {
+                    Tab.TEMPLATES -> TemplatesScreen(templatesViewModel)
+                    Tab.CONNECTIONS -> if (state.connectionCount == 0) EmptyImport {
+                        pickExport(
+                            window
+                        )?.let(helper::import)
                     }
-                } else {
-                    ConnectionsScreen(connectionsViewModel, onReset = helper::openReset)
+                    else ConnectionsScreen(
+                        connectionsViewModel,
+                        onReset = helper::openReset,
+                        floatingCounter = true
+                    )
                 }
             }
+            // drawn after the content so the expanded sidebar overlays it
+            Sidebar(state.tab, helper::selectTab, openDataFolder)
         }
     }
 
@@ -107,12 +77,10 @@ fun AppScreen(
             title = { Text(stringResource(Res.string.reset_title)) },
             text = { Text(stringResource(Res.string.reset_text, state.messagedCount)) },
             confirmButton = {
-                TextButton(onClick = { helper.closeReset(); pickExport(window)?.let(helper::import) }) {
-                    Text(
-                        stringResource(Res.string.reset_choose_export)
-                    )
-                }
                 TextButton(onClick = helper::clearMarks) { Text(stringResource(Res.string.reset_clear_marks)) }
+                TextButton(onClick = { helper.closeReset(); pickExport(window)?.let(helper::import) }) {
+                    Text(stringResource(Res.string.reset_choose_export))
+                }
             },
             dismissButton = { TextButton(onClick = helper::closeReset) { Text(stringResource(Res.string.cancel)) } },
         )

@@ -3,6 +3,7 @@ package com.example.linkedinnewyearhelper.view.viewmodel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.linkedinnewyearhelper.data.ConnectionRepository
+import com.example.linkedinnewyearhelper.data.error.ImportError
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -17,7 +18,19 @@ import java.io.File
 
 enum class Tab { TEMPLATES, CONNECTIONS }
 
-data class Notice(val text: String, val isError: Boolean)
+sealed interface Notice {
+    val isError: Boolean get() = false
+
+    data class Imported(val count: Int, val fileName: String) : Notice
+    data object AllPending : Notice
+    data class NotAnExport(val fileName: String, val missing: List<String>) : Notice {
+        override val isError get() = true
+    }
+
+    data class Error(val text: String) : Notice {
+        override val isError get() = true
+    }
+}
 
 sealed interface ResetDialog {
     data object Reset : ResetDialog
@@ -36,7 +49,7 @@ class HelperViewModel(
     private val connections: ConnectionRepository,
     scope: CoroutineScope = CoroutineScope(Dispatchers.Main.immediate + SupervisorJob()),
 ) : ViewModel(scope) {
-    private val local = MutableStateFlow(HelperUiState(notice = connections.loadError?.let { Notice(it, isError = true) }))
+    private val local = MutableStateFlow(HelperUiState(notice = connections.loadError?.let(Notice::Error)))
 
     val uiState: StateFlow<HelperUiState> = combine(local, connections.connections) { s, list ->
         s.copy(connectionCount = list.size, messagedCount = list.count { it.messagedAt != null })
@@ -57,9 +70,11 @@ class HelperViewModel(
     fun import(export: File) {
         closeReset()
         viewModelScope.launch {
-            val error = connections.import(export)
-            val notice = error?.let { Notice(it, isError = true) }
-                ?: Notice("Imported ${connections.connections.value.size} Connections from ${export.name}", isError = false)
+            val notice = when (val error = connections.import(export)) {
+                null -> Notice.Imported(connections.connections.value.size, export.name)
+                is ImportError.NotAnExport -> Notice.NotAnExport(error.fileName, error.missing)
+                is ImportError.Unreadable -> Notice.Error(error.text)
+            }
             local.update { it.copy(notice = notice) }
         }
     }
@@ -68,7 +83,7 @@ class HelperViewModel(
         closeReset()
         viewModelScope.launch {
             connections.clearMarkedFlags()
-            local.update { it.copy(notice = Notice("All Connections are Pending again", isError = false)) }
+            local.update { it.copy(notice = Notice.AllPending) }
         }
     }
 }

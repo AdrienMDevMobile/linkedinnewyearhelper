@@ -4,6 +4,9 @@ package com.example.linkedinnewyearhelper.view
 
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import com.example.linkedinnewyearhelper.data.ConnectionRepository
+import com.example.linkedinnewyearhelper.data.CopyBlocked
+import com.example.linkedinnewyearhelper.data.EXPORT
+import com.example.linkedinnewyearhelper.data.NameError
 import com.example.linkedinnewyearhelper.data.FileConnectionDataSource
 import com.example.linkedinnewyearhelper.data.FileTemplateDataSource
 import com.example.linkedinnewyearhelper.data.TemplateRepository
@@ -28,6 +31,7 @@ import java.nio.file.Files
 import java.time.Instant
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -52,8 +56,8 @@ class ViewModelsTest {
     }
 
     /** Imported, with a "Clients" template whose EN version works for everyone. */
-    private suspend fun TestScope.ready(text: String = "Happy New Year {firstName}"): Ready {
-        val connections = connections().apply { import(exportFile(dir)) }
+    private suspend fun TestScope.ready(text: String = "Happy New Year {firstName}", export: String = EXPORT): Ready {
+        val connections = connections().apply { import(exportFile(dir, export)) }
         val templates = templates().apply { create("Clients"); setText("Clients", Language.EN, text) }
         val vm = ConnectionsViewModel(connections, templates, vmScope(), clock = { now })
         val copied = mutableListOf<String>()
@@ -74,7 +78,7 @@ class ViewModelsTest {
     fun `a blocked copy copies nothing and starts no countdown`() = runTest {
         val r = ready("Hi {firstName} from {company}")
 
-        assertEquals(mapOf(("Clients" to Language.EN) to "Missing company", ("Clients" to Language.FR) to "No FR version"),
+        assertEquals(mapOf(("Clients" to Language.EN) to CopyBlocked.Missing(listOf("{company}")), ("Clients" to Language.FR) to CopyBlocked.NoVersion(Language.FR)),
             r.vm.uiState.value.shown.single { it.connection.id == r.person(1).id }.copyBlockedReasons)
         r.copyEn(1)
 
@@ -156,7 +160,7 @@ class ViewModelsTest {
         assertEquals(listOf(null, null), marks())
         assertTrue(r.countdowns().isEmpty())
         assertEquals(listOf("Clients"), templates().templates.value.map { it.name })
-        assertEquals(Notice("All Connections are Pending again", isError = false), helper.uiState.value.notice)
+        assertEquals(Notice.AllPending, helper.uiState.value.notice)
     }
 
     @Test
@@ -165,13 +169,17 @@ class ViewModelsTest {
         val helper = HelperViewModel(r.connections, vmScope())
         r.vm.markMessaged(r.person(0))
 
-        helper.import(exportFile(dir, "not,an,export\n"))
+        val bad = exportFile(dir, "not,an,export\n")
+        helper.import(bad)
+        assertEquals(Notice.NotAnExport(bad.name, listOf("First Name", "Last Name", "URL")), helper.uiState.value.notice)
         assertTrue(helper.uiState.value.notice!!.isError)
         assertEquals(listOf(now, null), marks())
 
-        helper.import(exportFile(dir, "First Name,Last Name,URL\nCarla,Diaz,https://www.linkedin.com/in/carla\n"))
+        val good = exportFile(dir, "First Name,Last Name,URL\nCarla,Diaz,https://www.linkedin.com/in/carla\n")
+        helper.import(good)
         assertEquals(listOf("Carla" to null), connections().connections.value.map { it.firstName to it.messagedAt })
-        assertTrue(helper.uiState.value.notice!!.text.startsWith("Imported 1 Connections from"))
+        assertEquals(Notice.Imported(1, good.name), helper.uiState.value.notice)
+        assertFalse(helper.uiState.value.notice!!.isError)
     }
 
     @Test
@@ -193,8 +201,93 @@ class ViewModelsTest {
 
         val notice = HelperViewModel(connections(), vmScope()).uiState.value.notice
 
-        assertIs<Notice>(notice)
+        assertIs<Notice.Error>(notice)
         assertTrue(notice.isError && notice.text.startsWith("Could not read connections.csv"))
+    }
+
+    private val three = "First Name,Last Name,URL\nAnn,A,u0\nBen,B,u1\nCid,C,u2\n" // ids 0, 1, 2 in the shown order
+
+    @Test
+    fun `the top row is focused by default, and copying moves the focus to the row below at once`() = runTest {
+        val r = ready(export = three)
+        assertEquals(0, r.vm.uiState.value.focusedId)
+
+        r.copyEn(0)
+        assertEquals(1, r.vm.uiState.value.focusedId)
+
+        // the countdown ends and Ann leaves the list: Ben is already focused, nothing moves
+        advanceTimeBy((COUNTDOWN_MILLIS + 1).milliseconds)
+        assertEquals(listOf("Ben", "Cid"), r.vm.uiState.value.shown.map { it.connection.firstName })
+        assertEquals(1, r.vm.uiState.value.focusedId)
+    }
+
+    @Test
+    fun `copying a row that is not focused also moves the focus below it, and above it from the last row`() = runTest {
+        val r = ready(export = three)
+
+        r.copyEn(1)
+        assertEquals(2, r.vm.uiState.value.focusedId)
+        r.copyEn(2)
+        assertEquals(1, r.vm.uiState.value.focusedId)
+    }
+
+    @Test
+    fun `copying the only row keeps the focus on it`() = runTest {
+        val r = ready(export = "First Name,Last Name,URL\nAnn,A,u0\n")
+
+        r.copyEn(0)
+
+        assertEquals(0, r.vm.uiState.value.focusedId)
+    }
+
+    @Test
+    fun `validating the focused Connection focuses the next row, or the previous one at the end`() = runTest {
+        val r = ready(export = three)
+
+        r.vm.markMessaged(r.person(0))
+        assertEquals(1, r.vm.uiState.value.focusedId)
+
+        r.vm.moveFocus(1)
+        r.vm.markMessaged(r.person(2))
+        assertEquals(listOf("Ben"), r.vm.uiState.value.shown.map { it.connection.firstName })
+        assertEquals(1, r.vm.uiState.value.focusedId)
+    }
+
+    @Test
+    fun `Cancel focuses the cancelled Connection again`() = runTest {
+        val r = ready(export = three)
+        r.copyEn(0)
+
+        r.vm.cancelCountdown(r.person(0))
+
+        assertEquals(0, r.vm.uiState.value.focusedId)
+        assertTrue(r.countdowns().isEmpty())
+    }
+
+    @Test
+    fun `arrows and clicks move the focus, which stops at the first and last row and is absent in Messaged`() = runTest {
+        val r = ready(export = three)
+
+        r.vm.moveFocus(-1)
+        assertEquals(0, r.vm.uiState.value.focusedId)
+        repeat(3) { r.vm.moveFocus(1) }
+        assertEquals(2, r.vm.uiState.value.focusedId)
+        r.vm.focus(r.person(1))
+        assertEquals(1, r.vm.uiState.value.focusedId)
+
+        r.vm.show(ConnectionsView.Messaged)
+        assertNull(r.vm.uiState.value.focusedId)
+    }
+
+    @Test
+    fun `an Import forgets the focused Connection and focuses the top row of the new list`() = runTest {
+        val r = ready(export = three)
+        r.vm.focus(r.person(2))
+
+        // id 2 exists again after the Import, but it is another Connection
+        r.connections.import(exportFile(dir, three + "Dan,D,u3\n"))
+
+        assertEquals(0, r.vm.uiState.value.focusedId)
     }
 
     @Test
@@ -208,7 +301,7 @@ class ViewModelsTest {
         assertEquals("New template 2", vm.uiState.value.selected?.name)
 
         vm.editName("new template") // clashes with "New template", ignoring case
-        assertEquals("A Message Template named new template already exists", vm.uiState.value.nameError)
+        assertEquals(NameError.Duplicate("new template"), vm.uiState.value.nameError)
         vm.editName("Clients")
         vm.commitName()
         vm.setText("Hi {firstName} {fristName}")

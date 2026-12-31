@@ -24,7 +24,15 @@ class FileConnectionDataSource(
             CSVFormat.DEFAULT.builder().setHeader().setSkipHeaderRecord(true).get()
                 .parse(file.reader()).use { records ->
                     records.mapIndexed { i, r ->
-                        Connection(i, r["firstName"], r["lastName"], r["url"], r["company"], r["messagedAt"].ifEmpty { null }?.let(Instant::parse))
+                        Connection(
+                            id = i,
+                            firstName = r["firstName"],
+                            lastName = r["lastName"],
+                            url = r["url"],
+                            company = r["company"],
+                            messagedAt = r["messagedAt"].ifEmpty { null }?.let(Instant::parse),
+                            position = if (r.isSet("position")) r["position"] else "",
+                        )
                     }
                 } to null
         } catch (e: Exception) {
@@ -43,12 +51,21 @@ class FileConnectionDataSource(
     suspend fun save(list: List<Connection>) = withContext(io) {
         val text = StringBuilder()
         CSVFormat.DEFAULT.builder().setHeader(*HEADER).get().print(text).use { printer ->
-            list.forEach { printer.printRecord(it.firstName, it.lastName, it.url, it.company, it.messagedAt ?: "") }
+            list.forEach {
+                printer.printRecord(
+                    it.firstName,
+                    it.lastName,
+                    it.url,
+                    it.company,
+                    it.messagedAt ?: "",
+                    it.position
+                )
+            }
         }
         writeAtomically(file, text.toString())
     }
 
     private companion object {
-        val HEADER = arrayOf("firstName", "lastName", "url", "company", "messagedAt")
+        val HEADER = arrayOf("firstName", "lastName", "url", "company", "messagedAt", "position")
     }
 }

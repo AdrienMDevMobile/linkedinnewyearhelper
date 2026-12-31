@@ -14,8 +14,8 @@ import org.jetbrains.compose.resources.stringResource
 internal fun SortToggle(alphabetical: Boolean, onSortAlphabetically: (Boolean) -> Unit) =
     SingleChoiceSegmentedButtonRow {
         listOf(
+            Res.string.sort_export_order to false,
             Res.string.sort_alphabetical to true,
-            Res.string.sort_export_order to false
         ).forEachIndexed { i, [label, value] ->
             SegmentedButton(
                 alphabetical == value,

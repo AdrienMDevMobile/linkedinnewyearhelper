@@ -33,4 +33,24 @@
     <string name="templates_preview_for">Preview for %1$s %2$s</string>
     <string name="templates_delete_title">Delete %1$s?</string>
     <string name="templates_delete_text">Its EN and FR versions are deleted from the data folder.</string>
+    <string name="copy_blocked_no_version">No %1$s version</string>
+    <string name="copy_blocked_missing">Missing %1$s</string>
+    <string name="placeholder_first_name">first name</string>
+    <string name="placeholder_last_name">last name</string>
+    <string name="placeholder_company">company</string>
+    <string name="copy_select_row_hint">Select this row to copy its Message</string>
+    <string name="countdown_seconds">Messaged in %1$d s</string>
+    <string name="connection_no_url">No profile URL in the Connections Export</string>
+    <string name="templates_warning_no_version">No EN or FR version yet</string>
+    <string name="templates_badge_written">%1$s version written</string>
+    <string name="templates_badge_missing">%1$s version missing</string>
+    <string name="templates_empty_title">No Message Template yet</string>
+    <string name="templates_empty_text">Add one, then write its EN or FR version.</string>
+    <string name="notice_imported">Imported %1$d Connections from %2$s</string>
+    <string name="notice_all_pending">All Connections are Pending again</string>
+    <string name="notice_not_export">%1$s is not a Connections Export: missing %2$s</string>
+    <string name="name_required">Name is required</string>
+    <string name="name_too_long">Name is longer than %1$d characters</string>
+    <string name="name_invalid_chars">Use only letters, digits, spaces, - and _</string>
+    <string name="name_duplicate">A Message Template named %1$s already exists</string>
 </resources>

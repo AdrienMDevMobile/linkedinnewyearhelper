@@ -1,22 +1,19 @@
 package com.example.linkedinnewyearhelper.view.view.templates
 
-import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.PrimaryTabRow
-import androidx.compose.material3.Tab
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.example.linkedinnewyearhelper.data.NameError
 import com.example.linkedinnewyearhelper.data.models.Language
 import com.example.linkedinnewyearhelper.data.models.MessageTemplate
 import com.example.linkedinnewyearhelper.view.uiState.TemplatesUiState
@@ -24,8 +21,6 @@ import com.example.linkedinnewyearhelper.view.view.shared.MaterialThemeOnGray
 import com.example.linkedinnewyearhelper.view.view.shared.previewConnections
 import com.example.linkedinnewyearhelper.view.view.shared.previewTemplates
 import com.example.linkedinnewyearhelper.view.viewmodel.TemplatesViewModel
-import linkedinnewyearhelper.shared.generated.resources.*
-import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun TemplatesScreen(viewModel: TemplatesViewModel) {
@@ -59,53 +54,21 @@ fun TemplatesScreenUi(
 ) {
     val template = state.selected
 
-    Column(Modifier.padding(top = 8.dp)) {
-        TemplateList(state.templates, template?.name, state.canAdd, onSelect, onAdd)
-        if (template == null) return@Column
-        HorizontalDivider()
-
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            TemplateNameTextEdit(
-                template.name,
-                state.nameError,
+    Row(Modifier.fillMaxSize().padding(top = 16.dp), horizontalArrangement = Arrangement.spacedBy(24.dp)) {
+        TemplateList(state.templates, state.unknownByTemplate, template?.name, state.canAdd, onSelect, onAdd, Modifier.fillMaxHeight())
+        if (template == null) {
+            TemplatesEmptyState(Modifier.weight(1f).fillMaxHeight())
+        } else {
+            TemplateEditor(
+                state,
+                template,
                 onEditName,
                 onCommitName,
-                Modifier.weight(1f)
+                onAskDelete,
+                onSelectLanguage,
+                onSetText,
+                Modifier.weight(1f).fillMaxHeight(),
             )
-            TextButton(onClick = onAskDelete) { Text(stringResource(Res.string.templates_delete)) }
-        }
-
-        PrimaryTabRow(selectedTabIndex = state.language.ordinal) {
-            Language.entries.forEach { lang ->
-                Tab(
-                    state.language == lang,
-                    onClick = { onSelectLanguage(lang) },
-                    text = { Text(lang.name) })
-            }
-        }
-        TemplateVersionTextEditor(
-            template.name,
-            state.language,
-            template.versions[state.language].orEmpty(),
-            onSetText
-        )
-        if (state.unknownPlaceholders.isNotEmpty()) Text(
-            stringResource(
-                Res.string.templates_unknown_placeholder,
-                state.unknownPlaceholders.joinToString()
-            ), color = MaterialTheme.colorScheme.error
-        )
-        if (template.versions.isEmpty()) Text(
-            stringResource(Res.string.templates_no_version),
-            color = MaterialTheme.colorScheme.error
-        )
-        state.preview?.let { [c, message] ->
-            Text(
-                stringResource(Res.string.templates_preview_for, c.firstName, c.lastName),
-                Modifier.padding(top = 8.dp),
-                fontWeight = FontWeight.Bold
-            )
-            Text(message)
         }
     }
 
@@ -119,7 +82,7 @@ fun TemplatesScreenUi(
 @Composable
 private fun PreviewScreen(state: TemplatesUiState) =
     MaterialThemeOnGray {
-        TemplatesScreenUi(state, {}, {}, {}, {}, {}, {}, {}, {}, {})
+        Box(Modifier.size(1000.dp, 600.dp)) { TemplatesScreenUi(state, {}, {}, {}, {}, {}, {}, {}, {}, {}) }
     }
 
 @Preview
@@ -135,7 +98,8 @@ private fun PreviewTemplateScreenFilled() = PreviewScreen(filled)
 private fun PreviewTemplateScreenErrors() = PreviewScreen(
     filled.copy(
         selected = MessageTemplate("New year", emptyMap()),
-        nameError = "A Message Template with this name already exists",
+        unknownByTemplate = mapOf("Colleagues" to setOf("{fistName}")),
+        nameError = NameError.Duplicate("clients"),
         unknownPlaceholders = setOf("{fistName}"),
         text = "",
     )
@@ -149,7 +113,8 @@ private fun PreviewTemplateScreenConfirmDelete() = PreviewScreen(filled.copy(con
 @Composable
 private fun PreviewTemplateScreenMaxTemplates() = PreviewScreen(filled.copy(canAdd = false))
 
-private val filled = TemplatesUiState(
+// shared with the TemplateEditor preview
+internal val filled = TemplatesUiState(
     templates = previewTemplates,
     selected = previewTemplates[0],
     draftName = previewTemplates[0].name,

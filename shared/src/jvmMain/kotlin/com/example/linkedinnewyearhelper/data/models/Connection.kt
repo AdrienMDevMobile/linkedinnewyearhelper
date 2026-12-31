@@ -9,4 +9,5 @@ data class Connection(
     val url: String,
     val company: String,
     val messagedAt: Instant?,
+    val position: String = "",
 )
