@@ -29,7 +29,6 @@ import java.time.Duration
 import java.time.Instant
 import kotlin.math.ceil
 
-/** Takes the place of a row's template cells: bar, seconds left, Cancel, Validate now. [compact] fits a 40 dp row. */
 @Composable
 internal fun Countdown(
     started: Instant,

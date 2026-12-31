@@ -45,7 +45,7 @@ class ConnectionsViewModel(
     private data class Options(
         val view: ConnectionsView = ConnectionsView.Pending,
         val alphabetical: Boolean = true,
-        /** Set by the user or a copy; null (or gone from the list) means the top row. */
+        /** null (or gone from the list) means the top row. */
         val focusedId: Int? = null,
     )
 

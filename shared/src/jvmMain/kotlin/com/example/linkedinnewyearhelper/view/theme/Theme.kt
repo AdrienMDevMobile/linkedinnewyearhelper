@@ -71,8 +71,7 @@ fun AppTheme(dark: Boolean = isSystemInDarkTheme(), content: @Composable () -> U
 val ColorScheme.hover: Color get() = primary.copy(alpha = if (surface.luminance() < 0.5f) 0.16f else 0.12f)
 
 /**
- * Keyboard focus ring: 3 dp primary, 2 dp outside the bounds of the focus target that follows this modifier.
- * An outline, so it never looks like the focused Connection (fill and bar).
+ * Keyboard focus ring: around an element (text, button) when navigating by tab
  */
 @Composable
 fun Modifier.focusRing(shape: Shape = RoundedCornerShape(50), visible: Boolean = true): Modifier {

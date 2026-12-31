@@ -2,6 +2,7 @@
 
 package com.example.linkedinnewyearhelper.data
 
+import com.example.linkedinnewyearhelper.data.error.ImportError
 import com.example.linkedinnewyearhelper.data.models.Language
 import com.example.linkedinnewyearhelper.data.models.MessageTemplate
 import kotlinx.coroutines.ExperimentalCoroutinesApi

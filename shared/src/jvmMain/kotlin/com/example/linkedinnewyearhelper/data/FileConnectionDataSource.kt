@@ -25,9 +25,14 @@ class FileConnectionDataSource(
                 .parse(file.reader()).use { records ->
                     records.mapIndexed { i, r ->
                         Connection(
-                            i, r["firstName"], r["lastName"], r["url"], r["company"], r["messagedAt"].ifEmpty { null }?.let(Instant::parse),
-                            // files saved before v2 have no position column
-                            if (r.isSet("position")) r["position"] else "",
+                            id = i,
+                            firstName = r["firstName"],
+                            lastName = r["lastName"],
+                            url = r["url"],
+                            company = r["company"],
+                            position = if (r.isSet("position")) r["position"] else "",
+                            messagedAt = r["messagedAt"].ifEmpty { null }?.let(Instant::parse),
+
                         )
                     }
                 } to null
@@ -47,7 +52,16 @@ class FileConnectionDataSource(
     suspend fun save(list: List<Connection>) = withContext(io) {
         val text = StringBuilder()
         CSVFormat.DEFAULT.builder().setHeader(*HEADER).get().print(text).use { printer ->
-            list.forEach { printer.printRecord(it.firstName, it.lastName, it.url, it.company, it.messagedAt ?: "", it.position) }
+            list.forEach {
+                printer.printRecord(
+                    it.firstName,
+                    it.lastName,
+                    it.url,
+                    it.company,
+                    it.messagedAt ?: "",
+                    it.position
+                )
+            }
         }
         writeAtomically(file, text.toString())
     }

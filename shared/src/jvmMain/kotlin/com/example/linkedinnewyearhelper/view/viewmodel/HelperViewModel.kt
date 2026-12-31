@@ -3,7 +3,7 @@ package com.example.linkedinnewyearhelper.view.viewmodel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.linkedinnewyearhelper.data.ConnectionRepository
-import com.example.linkedinnewyearhelper.data.ImportError
+import com.example.linkedinnewyearhelper.data.error.ImportError
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -18,7 +18,6 @@ import java.io.File
 
 enum class Tab { TEMPLATES, CONNECTIONS }
 
-/** What the notice bar says; the view turns it into text. */
 sealed interface Notice {
     val isError: Boolean get() = false
 
@@ -28,7 +27,6 @@ sealed interface Notice {
         override val isError get() = true
     }
 
-    /** Shown as is: the unreadable connections.csv message, or the system's reason a file could not be read. */
     data class Error(val text: String) : Notice {
         override val isError get() = true
     }

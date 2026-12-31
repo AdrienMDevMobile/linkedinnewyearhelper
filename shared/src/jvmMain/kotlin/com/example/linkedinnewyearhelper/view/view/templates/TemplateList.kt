@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -28,7 +27,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.linkedinnewyearhelper.data.models.Language
-import com.example.linkedinnewyearhelper.data.models.MAX_TEMPLATES
 import com.example.linkedinnewyearhelper.data.models.MessageTemplate
 import com.example.linkedinnewyearhelper.view.theme.focusRing
 import com.example.linkedinnewyearhelper.view.view.shared.Hint
@@ -54,69 +52,16 @@ internal fun TemplateList(
                     TemplateEntry(t, unknownByTemplate[t.name].orEmpty(), t.name == selectedName) { onSelect(t.name) }
                 }
             }
-            FilledTonalButton(onClick = onAdd, Modifier.fillMaxWidth().padding(top = 8.dp).focusRing(), enabled = canAdd) {
-                Text(stringResource(Res.string.templates_add))
-            }
+            AddTemplateButton(canAdd, onAdd)
             // visible text, not only a tooltip
-            if (!canAdd) Text(
-                stringResource(Res.string.templates_max, MAX_TEMPLATES),
-                Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+            if (!canAdd) MaxTemplatesText()
         }
     }
 }
 
-@Composable
-private fun TemplateEntry(template: MessageTemplate, unknown: Set<String>, selected: Boolean, onClick: () -> Unit) {
-    val shape = MaterialTheme.shapes.medium
-    Surface(
-        onClick = onClick,
-        modifier = Modifier.fillMaxWidth().focusRing(shape),
-        shape = shape,
-        color = if (selected) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent,
-    ) {
-        Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text(template.name, style = MaterialTheme.typography.titleSmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Language.entries.forEach { VersionBadge(it, written = it in template.versions) }
-                }
-            }
-            val warning = when {
-                template.versions.isEmpty() -> stringResource(Res.string.templates_warning_no_version)
-                unknown.isNotEmpty() -> stringResource(Res.string.templates_unknown_placeholder, unknown.joinToString())
-                else -> null
-            }
-            if (warning != null) Hint(warning) {
-                Box(
-                    Modifier.size(8.dp).background(MaterialTheme.colorScheme.error, CircleShape)
-                        .semantics { contentDescription = warning }
-                )
-            }
-        }
-    }
-}
 
-/** Filled when the Language Version is written, outlined when missing: shape, not only colour. */
-@Composable
-private fun VersionBadge(language: Language, written: Boolean) {
-    val colors = MaterialTheme.colorScheme
-    val shape = MaterialTheme.shapes.extraSmall
-    val text = if (written) stringResource(Res.string.templates_badge_written, language.name)
-    else stringResource(Res.string.templates_badge_missing, language.name)
-    Hint(text) {
-        Box(
-            (if (written) Modifier.background(colors.primary, shape) else Modifier.border(1.dp, colors.outline, shape))
-                .height(18.dp).padding(horizontal = 5.dp)
-                .semantics { contentDescription = text },
-            contentAlignment = Alignment.Center,
-        ) {
-            Text(language.name, style = MaterialTheme.typography.labelSmall, color = if (written) colors.onPrimary else colors.onSurfaceVariant)
-        }
-    }
-}
+
+
 
 @Preview
 @Composable

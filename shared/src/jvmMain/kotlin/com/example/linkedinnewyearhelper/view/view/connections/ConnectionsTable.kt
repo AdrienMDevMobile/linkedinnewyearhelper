@@ -34,9 +34,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameMillis
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
@@ -108,7 +110,7 @@ internal fun ConnectionsTable(
     val shape = MaterialTheme.shapes.medium
     val scrollbar = LocalScrollbarStyle.current.thickness
     BoxWithConstraints {
-        val columns = Columns(templateNames, templateColumnWidth(maxWidth - 2.dp - scrollbar, templateNames.size))
+        val templateColumns = TemplateColumns(templateNames, templateColumnWidth(maxWidth - 2.dp - scrollbar, templateNames.size))
         Surface(
             Modifier.fillMaxSize()
                 // a cell removed under the pointer (copy turns it into the countdown) may never send Exit
@@ -125,7 +127,6 @@ internal fun ConnectionsTable(
                     true
                 }
                 .focusRequester(focusRequester)
-                // the whole table is one tab stop; ↑ / ↓ move the focused Connection
                 .focusable(enabled = pending),
             shape = shape,
             color = MaterialTheme.colorScheme.surfaceContainerLowest,
@@ -133,11 +134,11 @@ internal fun ConnectionsTable(
         ) {
             Row {
                 Column(Modifier.weight(1f)) {
-                    Header(columns, hoveredColumn, onHoverColumn)
+                    Header(templateColumns, hoveredColumn, onHoverColumn)
                     LazyColumn(Modifier.weight(1f), listState, contentPadding = PaddingValues(bottom = bottomPadding)) {
                         itemsIndexed(rows, key = { _, r -> r.connection.id }) { i, row ->
                             ConnectionRow(
-                                row, i, columns, view,
+                                row, i, templateColumns, view,
                                 focused = row.connection.id == focusedId,
                                 hoveredColumn = hoveredColumn,
                                 onHoverColumn = onHoverColumn,
@@ -153,7 +154,7 @@ internal fun ConnectionsTable(
 }
 
 @Composable
-private fun Header(columns: Columns, hoveredColumn: Int?, onHoverColumn: (Int, Boolean) -> Unit) {
+private fun Header(templateColumns: TemplateColumns, hoveredColumn: Int?, onHoverColumn: (Int, Boolean) -> Unit) {
     val colors = MaterialTheme.colorScheme
     val style = MaterialTheme.typography.labelMedium.copy(hyphens = Hyphens.Auto)
     Row(
@@ -166,10 +167,10 @@ private fun Header(columns: Columns, hoveredColumn: Int?, onHoverColumn: (Int, B
             style = style,
             color = colors.onSurfaceVariant,
         )
-        columns.templateNames.forEachIndexed { i, t ->
+        templateColumns.templateNames.forEachIndexed { i, t ->
             Hint(
                 t,
-                Modifier.width(columns.width).fillMaxHeight()
+                Modifier.width(templateColumns.width).fillMaxHeight()
                     .background(if (hoveredColumn == i) colors.hover else Color.Transparent)
                     .onHover { onHoverColumn(i, it) },
             ) {
@@ -187,12 +188,17 @@ private fun Header(columns: Columns, hoveredColumn: Int?, onHoverColumn: (Int, B
 }
 
 @Composable
+//for @Previews
 private fun PreviewTable(
     rows: List<ConnectionUiState>,
     templateNames: List<String> = previewTemplateNames,
     view: ConnectionsView = ConnectionsView.Pending,
     width: Dp = 900.dp,
+    tabFocused: Boolean = false,
 ) = MaterialThemeOnGray {
+    val focusManager = LocalFocusManager.current
+    // what a Tab press does: the table is the first tab stop
+    if (tabFocused) LaunchedEffect(Unit) { focusManager.moveFocus(FocusDirection.Next) }
     BoxWithConstraints(Modifier.width(width).height(400.dp)) {
         ConnectionsTable(rows, templateNames, view, rows.firstOrNull()?.connection?.id.takeIf { view == ConnectionsView.Pending }, {}, RowActions())
     }
@@ -211,7 +217,13 @@ private fun PreviewConnectionsTableNoTemplates() =
 
 @Preview
 @Composable
+//also previews for the requirement PreviewConnectionsTableWithoutFocusRing
 private fun PreviewConnectionsTablePending() = PreviewTable(previewConnections.map(::ConnectionUiState))
+
+@Preview
+@Composable
+//only visible in interactive mode
+private fun PreviewConnectionsTableWithFocusRing() = PreviewTable(previewConnections.map(::ConnectionUiState), tabFocused = true)
 
 @Preview
 @Composable

@@ -7,7 +7,6 @@ import com.example.linkedinnewyearhelper.data.models.MessageTemplate
 
 data class TemplatesUiState(
     val templates: List<MessageTemplate> = emptyList(),
-    /** Unknown placeholders of each Message Template, across its Language Versions, for the list's warning dot. */
     val unknownByTemplate: Map<String, Set<String>> = emptyMap(),
     val selected: MessageTemplate? = null,
     val language: Language = Language.EN,

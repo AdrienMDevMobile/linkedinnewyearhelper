@@ -4,9 +4,8 @@ enum class ConnectionsView { Pending, Messaged }
 
 data class ConnectionsUiState(
     val view: ConnectionsView = ConnectionsView.Pending,
-    val alphabetical: Boolean = true, // default on every launch
+    val alphabetical: Boolean = true,
     val shown: List<ConnectionUiState> = emptyList(),
-    /** The focused Connection's id; always null in the Messaged view. */
     val focusedId: Int? = null,
     val pendingCount: Int = 0,
     val messagedCount: Int = 0,

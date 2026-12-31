@@ -34,7 +34,6 @@ import org.jetbrains.compose.resources.stringResource
 import java.awt.Toolkit
 import java.awt.datatransfer.StringSelection
 
-/** [floatingCounter]: false when the expanded sidebar shows the send counter instead. */
 @Composable
 fun ConnectionsScreen(viewModel: ConnectionsViewModel, onReset: () -> Unit, floatingCounter: Boolean) {
     val state by viewModel.uiState.collectAsState()
@@ -105,7 +104,6 @@ internal fun ConnectionsScreenUi(
                 focusedId = state.focusedId,
                 onMoveFocus = onMoveFocus,
                 actions = actions,
-                // lets the last row scroll above the floating send counter
                 bottomPadding = if (floatingCounter) 64.dp else 0.dp,
             )
             if (floatingCounter) SendCounter(

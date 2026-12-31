@@ -8,6 +8,6 @@ data class Connection(
     val lastName: String,
     val url: String,
     val company: String,
-    val messagedAt: Instant?,
     val position: String = "",
+    val messagedAt: Instant?,
 )

@@ -13,7 +13,6 @@ import com.example.linkedinnewyearhelper.view.view.shared.MaterialThemeOnGray
 import linkedinnewyearhelper.shared.generated.resources.*
 import org.jetbrains.compose.resources.stringResource
 
-/** A floating pill over the table, or a flat card in the expanded sidebar. */
 @Composable
 internal fun SendCounter(day: Int, week: Int, modifier: Modifier, floating: Boolean = true) {
     Surface(

@@ -1,5 +1,6 @@
 package com.example.linkedinnewyearhelper.data
 
+import com.example.linkedinnewyearhelper.data.error.ImportError
 import com.example.linkedinnewyearhelper.data.models.Connection
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
@@ -10,13 +11,6 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import java.io.File
 import java.time.Instant
-
-sealed interface ImportError {
-    data class NotAnExport(val fileName: String, val missing: List<String>) : ImportError
-
-    /** The file could not be read: [text] is the system's own message, shown as is. */
-    data class Unreadable(val text: String) : ImportError
-}
 
 class ConnectionRepository(private val source: FileConnectionDataSource) {
     private val mutex = Mutex() // one write at a time: they share the temp file

@@ -12,13 +12,22 @@ class NotAConnectionsExport(val fileName: String, val missing: List<String>) :
 fun parseExport(fileName: String, text: String): List<Connection> {
     // LinkedIn puts note lines before the header row
     val start = HEADER_LINE.find(text)?.range?.first ?: 0
-    return CSVFormat.DEFAULT.builder().setHeader().setSkipHeaderRecord(true).setIgnoreEmptyLines(true).get()
+    return CSVFormat.DEFAULT.builder().setHeader().setSkipHeaderRecord(true)
+        .setIgnoreEmptyLines(true).get()
         .parse(text.substring(start).removePrefix("﻿").reader()).use { records ->
             val missing = REQUIRED.filterNot { records.headerMap.containsKey(it) }
             if (missing.isNotEmpty()) throw NotAConnectionsExport(fileName, missing)
             records.map { r ->
                 fun field(name: String) = if (r.isSet(name)) r[name].trim() else ""
-                Connection(0, field("First Name"), field("Last Name"), field("URL"), field("Company"), null, field("Position"))
+                Connection(
+                    id = 0,
+                    firstName = field("First Name"),
+                    lastName = field("Last Name"),
+                    url = field("URL"),
+                    company = field("Company"),
+                    messagedAt = null,
+                    position = field("Position")
+                )
             }
                 .filterNot { it.firstName.isEmpty() && it.lastName.isEmpty() }
                 .mapIndexed { i, c -> c.copy(id = i) }

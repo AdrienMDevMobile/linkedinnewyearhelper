@@ -10,8 +10,8 @@ class ConnectionsExportTest {
     fun `parsing an export skips note lines and keeps quoted commas and accents`() {
         assertEquals(
             listOf(
-                Connection(0, "Hélène", "Martin", "https://www.linkedin.com/in/helene", "Acme, Inc", null, "CTO, Founder"),
-                Connection(1, "Bob", "Zoë", "https://www.linkedin.com/in/bob", "", null, "Dev"),
+                Connection(0, "Hélène", "Martin", "https://www.linkedin.com/in/helene", "Acme, Inc", position = "CTO, Founder", messagedAt = null),
+                Connection(1, "Bob", "Zoë", "https://www.linkedin.com/in/bob", "", position = "Dev", messagedAt = null),
             ),
             parseExport("Connections.csv", EXPORT),
         )
