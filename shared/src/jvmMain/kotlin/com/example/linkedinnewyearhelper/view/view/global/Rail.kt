@@ -9,7 +9,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationRail
 import androidx.compose.material3.NavigationRailItem
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
@@ -32,8 +31,7 @@ fun Rail(tab: Tab, onSelect: (Tab) -> Unit, onOpenDataFolder: () -> Unit) {
             NavigationRailItem(
                 selected = tab == t,
                 onClick = { onSelect(t) },
-                icon = { Icon(icon, contentDescription = null) },
-                label = { Text(stringResource(label)) },
+                icon = { Icon(icon, contentDescription = stringResource(label)) },
             )
         }
         Spacer(Modifier.weight(1f))
