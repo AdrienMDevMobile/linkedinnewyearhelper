@@ -9,14 +9,16 @@ class MessageTemplateNameTest {
     @Test
     fun `Message Template names must be valid, unique ignoring case, and at most ten`() {
         val one = listOf(MessageTemplate("My clients_2027-x", emptyMap()))
-        assertEquals("Name is required", nameError("", emptyList()))
-        assertEquals("Use only letters, digits, spaces, - and _", nameError("Clients/2027", emptyList()))
-        assertEquals("Name is longer than 30 characters", nameError("x".repeat(31), emptyList()))
+        assertEquals(NameError.Required, nameError("", emptyList()))
+        assertEquals(NameError.InvalidChars, nameError("Clients/2027", emptyList()))
+        assertEquals(NameError.InvalidChars, nameError("Clients é", emptyList()))
+        assertEquals(NameError.TooLong(30), nameError("x".repeat(31), emptyList()))
+        assertNull(nameError("x".repeat(30), emptyList()))
         assertNull(nameError("My clients_2027-x", emptyList()))
-        assertEquals("A Message Template named MY CLIENTS_2027-X already exists", nameError("MY CLIENTS_2027-X", one))
+        assertEquals(NameError.Duplicate("MY CLIENTS_2027-X"), nameError("MY CLIENTS_2027-X", one))
 
         val ten = (1..10).map { MessageTemplate("T$it", emptyMap()) }
-        assertEquals("You can have at most 10 Message Templates", nameError("Eleventh", ten))
+        assertEquals(NameError.TooMany(10), nameError("Eleventh", ten))
         assertNull(nameError("Renamed", ten, renaming = "T2"))
     }
 }

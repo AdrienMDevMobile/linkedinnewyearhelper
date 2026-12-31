@@ -11,6 +11,13 @@ import kotlinx.coroutines.sync.withLock
 import java.io.File
 import java.time.Instant
 
+sealed interface ImportError {
+    data class NotAnExport(val fileName: String, val missing: List<String>) : ImportError
+
+    /** The file could not be read: [text] is the system's own message, shown as is. */
+    data class Unreadable(val text: String) : ImportError
+}
+
 class ConnectionRepository(private val source: FileConnectionDataSource) {
     private val mutex = Mutex() // one write at a time: they share the temp file
 
@@ -28,13 +35,15 @@ class ConnectionRepository(private val source: FileConnectionDataSource) {
     val resets: Flow<Unit>
         field = MutableSharedFlow<Unit>()
 
-    suspend fun import(export: File): String? {
+    suspend fun import(export: File): ImportError? {
         val parsed = try {
             parseExport(export.name, source.readExport(export))
         } catch (e: CancellationException) {
             throw e
+        } catch (e: NotAConnectionsExport) {
+            return ImportError.NotAnExport(e.fileName, e.missing)
         } catch (e: Exception) {
-            return e.message ?: "Could not read ${export.name}"
+            return ImportError.Unreadable(e.message ?: e.toString())
         }
         resets.emit(Unit)
         save { parsed }

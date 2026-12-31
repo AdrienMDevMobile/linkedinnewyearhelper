@@ -1,6 +1,9 @@
 package com.example.linkedinnewyearhelper.view.view.templates
 
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -19,7 +22,12 @@ internal fun TemplateDeleteAlertDialog(
         onDismissRequest = onCancelDelete,
         title = { Text(stringResource(Res.string.templates_delete_title, templateName)) },
         text = { Text(stringResource(Res.string.templates_delete_text)) },
-        confirmButton = { TextButton(onClick = onDelete) { Text(stringResource(Res.string.templates_delete)) } },
+        confirmButton = {
+            Button(
+                onClick = onDelete,
+                colors = ButtonDefaults.buttonColors(MaterialTheme.colorScheme.error, MaterialTheme.colorScheme.onError),
+            ) { Text(stringResource(Res.string.templates_delete)) }
+        },
         dismissButton = { TextButton(onClick = onCancelDelete) { Text(stringResource(Res.string.cancel)) } },
     )
 }

@@ -13,18 +13,20 @@ import com.example.linkedinnewyearhelper.view.view.shared.MaterialThemeOnGray
 import linkedinnewyearhelper.shared.generated.resources.*
 import org.jetbrains.compose.resources.stringResource
 
+/** A floating pill over the table, or a flat card in the expanded sidebar. */
 @Composable
-internal fun SendCounter(day: Int, week: Int, modifier: Modifier) {
+internal fun SendCounter(day: Int, week: Int, modifier: Modifier, floating: Boolean = true) {
     Surface(
         modifier,
         shape = MaterialTheme.shapes.medium,
-        tonalElevation = 3.dp,
-        shadowElevation = 3.dp
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        shadowElevation = if (floating) 3.dp else 0.dp,
     ) {
         Hint(stringResource(Res.string.send_counter_hint)) {
             Text(
                 stringResource(Res.string.send_counter, day, week),
-                Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+                style = MaterialTheme.typography.bodyMedium,
             )
         }
     }
@@ -46,4 +48,10 @@ private fun MaterialSendCounterOneOnGray() {
 @Composable
 private fun MaterialSendCounterManyOnGray() {
     MaterialThemeOnGray { SendCounter(42, 180, Modifier) }
+}
+
+@Preview
+@Composable
+private fun MaterialSendCounterCardOnGray() {
+    MaterialThemeOnGray { SendCounter(4, 12, Modifier, floating = false) }
 }

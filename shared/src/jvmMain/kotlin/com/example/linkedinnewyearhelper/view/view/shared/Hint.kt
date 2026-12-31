@@ -18,7 +18,7 @@ import androidx.compose.ui.unit.dp
 internal fun Hint(text: String?, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
     if (text == null) return Box(modifier) { content() }
     TooltipArea(
-        tooltip = { Surface(color = MaterialTheme.colorScheme.inverseSurface, shape = MaterialTheme.shapes.small) { Text(text, Modifier.padding(6.dp), color = MaterialTheme.colorScheme.inverseOnSurface) } },
+        tooltip = { Surface(color = MaterialTheme.colorScheme.inverseSurface, shape = MaterialTheme.shapes.extraSmall) { Text(text, Modifier.padding(6.dp), color = MaterialTheme.colorScheme.inverseOnSurface) } },
         modifier = modifier,
     ) { content() }
 }

@@ -24,7 +24,7 @@ Proven by the throwaway spike on branch `spike/desktop-capabilities` (commit `d9
 - **CSV parsing**: Apache Commons CSV. Compatible with `.dmg` packaging (verified: spike `packageDmg` builds), but it needs the `java.sql` JDK module, so `nativeDistributions` must declare `modules("java.instrument", "java.sql", "jdk.unsupported")` (output of `./gradlew suggestRuntimeModules`).
 - **Placeholders**: `{firstName}`, `{lastName}`, `{company}`.
 - **Storage**: plain files, no database, no kotlinx.serialization. Data folder `~/Library/Application Support/LinkedInNewYearHelper/` (a `.dmg`-installed app cannot write inside its own `.app`):
-  - `connections.csv`, written with Commons CSV: `firstName,lastName,url,company,messagedAt` (empty `messagedAt` = Pending).
+  - `connections.csv`, written with Commons CSV: `firstName,lastName,url,company,messagedAt,position` (empty `messagedAt` = Pending). Files saved before v2 have no `position` column and still load, with an empty position.
   - `templates/<name>/EN.txt` and `templates/<name>/FR.txt`, one folder per Message Template (max 10; name = letters, digits, space, `-`, `_`, ≤ 30 chars).
   - "Open data folder" button reveals it in Finder, which is how templates are exported.
 - **Drag-and-drop**: Compose `Modifier.dragAndDropTarget` (experimental API); fallback is AWT `DropTarget` if it changes.

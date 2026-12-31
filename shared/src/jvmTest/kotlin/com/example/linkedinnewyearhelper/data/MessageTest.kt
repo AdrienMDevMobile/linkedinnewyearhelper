@@ -21,8 +21,16 @@ class MessageTest {
         val bob = person(1, "Bob") // no company
         val template = MessageTemplate("Clients", mapOf(Language.EN to "Hi {firstName} from {company}", Language.FR to "Salut {firstName}"))
 
-        assertEquals("Missing company", copyBlockedReason(bob, template, Language.EN))
+        assertEquals(CopyBlocked.Missing(listOf("{company}")), copyBlockedReason(bob, template, Language.EN))
         assertNull(copyBlockedReason(bob, template, Language.FR))
-        assertEquals("No EN version", copyBlockedReason(bob, MessageTemplate("Clients", mapOf(Language.FR to "Salut")), Language.EN))
+        assertEquals(CopyBlocked.NoVersion(Language.EN), copyBlockedReason(bob, MessageTemplate("Clients", mapOf(Language.FR to "Salut")), Language.EN))
+    }
+
+    @Test
+    fun `missing fields are listed in placeholder order, whatever their order in the text`() {
+        val nameless = person(2, " ", " ", "Acme")
+        val template = MessageTemplate("Clients", mapOf(Language.EN to "{lastName}, {firstName} at {company}"))
+
+        assertEquals(CopyBlocked.Missing(listOf("{firstName}", "{lastName}")), copyBlockedReason(nameless, template, Language.EN))
     }
 }

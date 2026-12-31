@@ -10,11 +10,18 @@ class ConnectionsExportTest {
     fun `parsing an export skips note lines and keeps quoted commas and accents`() {
         assertEquals(
             listOf(
-                Connection(0, "Hélène", "Martin", "https://www.linkedin.com/in/helene", "Acme, Inc", null),
-                Connection(1, "Bob", "Zoë", "https://www.linkedin.com/in/bob", "", null),
+                Connection(0, "Hélène", "Martin", "https://www.linkedin.com/in/helene", "Acme, Inc", null, "CTO, Founder"),
+                Connection(1, "Bob", "Zoë", "https://www.linkedin.com/in/bob", "", null, "Dev"),
             ),
             parseExport("Connections.csv", EXPORT),
         )
+    }
+
+    @Test
+    fun `an export without a Position column gives an empty position`() {
+        val parsed = parseExport("c.csv", "First Name,Last Name,URL,Company\nAnn,Lee,u0,Acme\n")
+
+        assertEquals(listOf("Ann" to ""), parsed.map { it.firstName to it.position })
     }
 
     @Test
@@ -26,8 +33,9 @@ class ConnectionsExportTest {
 
     @Test
     fun `a file that is not a Connections Export says which columns are missing`() {
-        val e = assertFailsWith<IllegalArgumentException> { parseExport("c.csv", "Name,Email\nAlice,a@x.com\n") }
+        val e = assertFailsWith<NotAConnectionsExport> { parseExport("c.csv", "Name,Email,url\nAlice,a@x.com,u\n") }
 
-        assertEquals("c.csv is not a Connections Export: missing First Name, Last Name, URL", e.message)
+        // header names are matched exactly: "url" is not "URL"
+        assertEquals("c.csv" to listOf("First Name", "Last Name", "URL"), e.fileName to e.missing)
     }
 }

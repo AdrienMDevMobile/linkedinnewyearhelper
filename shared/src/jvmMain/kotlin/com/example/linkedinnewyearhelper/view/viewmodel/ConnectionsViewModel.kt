@@ -42,7 +42,12 @@ class ConnectionsViewModel(
     scope: CoroutineScope = CoroutineScope(Dispatchers.Main.immediate + SupervisorJob()),
     private val clock: () -> Instant = Instant::now,
 ) : ViewModel(scope) {
-    private data class Options(val view: ConnectionsView = ConnectionsView.Pending, val alphabetical: Boolean = true)
+    private data class Options(
+        val view: ConnectionsView = ConnectionsView.Pending,
+        val alphabetical: Boolean = true,
+        /** Set by the user or a copy; null (or gone from the list) means the top row. */
+        val focusedId: Int? = null,
+    )
 
     private val options = MutableStateFlow(Options())
     private val countdowns = MutableStateFlow<Map<Int, Instant>>(emptyMap())
@@ -76,6 +81,8 @@ class ConnectionsViewModel(
                         },
                     )
                 },
+                focusedId = if (opts.view == ConnectionsView.Messaged) null
+                else opts.focusedId?.takeIf { id -> shown.any { it.id == id } } ?: shown.firstOrNull()?.id,
                 pendingCount = list.size - messagedCount,
                 messagedCount = messagedCount,
                 templateNames = temps.map { it.name },
@@ -85,7 +92,32 @@ class ConnectionsViewModel(
         }.stateIn(viewModelScope, SharingStarted.Eagerly, ConnectionsUiState())
 
     init {
-        viewModelScope.launch { connections.resets.collect { cancelAllCountdowns() } }
+        viewModelScope.launch {
+            connections.resets.collect {
+                cancelAllCountdowns()
+                focusOn(null) // ids point at other Connections after an Import
+            }
+        }
+    }
+
+    fun focus(connection: Connection) = focusOn(connection.id)
+
+    /** ↑ / ↓ move the focused Connection one row, stopping at the first and last row. */
+    fun moveFocus(by: Int) {
+        val ids = shownIds()
+        val at = ids.indexOf(uiState.value.focusedId)
+        if (at >= 0) focusOn(ids[(at + by).coerceIn(ids.indices)])
+    }
+
+    private fun focusOn(id: Int?) = options.update { it.copy(focusedId = id) }
+
+    private fun shownIds() = uiState.value.shown.map { it.connection.id }
+
+    /** The row below [id] in the shown order, else the row above, else null (it is the only row). */
+    private fun neighbour(id: Int): Int? {
+        val ids = shownIds()
+        val i = ids.indexOf(id)
+        return if (i < 0) null else ids.getOrNull(i + 1) ?: ids.getOrNull(i - 1)
     }
 
     fun show(view: ConnectionsView) = options.update { it.copy(view = view) }
@@ -107,6 +139,8 @@ class ConnectionsViewModel(
                 markMessaged(connection)
             }
             countdowns.update { it + (id to clock()) }
+            // focus moves with the copy, so the end of the countdown moves nothing
+            neighbour(id)?.let(::focusOn)
         }
     }
 
@@ -115,17 +149,25 @@ class ConnectionsViewModel(
     }
 
     fun cancelCountdown(connection: Connection) {
+        stopCountdown(connection)
+        focus(connection)
+    }
+
+    private fun stopCountdown(connection: Connection) {
         jobs.remove(connection.id)?.cancel()
         countdowns.update { it - connection.id }
     }
 
-    fun markMessaged(connection: Connection) = setMark(connection, clock())
+    fun markMessaged(connection: Connection) {
+        if (uiState.value.focusedId == connection.id) focusOn(neighbour(connection.id))
+        setMark(connection, clock())
+    }
 
     fun markPending(connection: Connection) = setMark(connection, null)
 
     private fun setMark(connection: Connection, at: Instant?) {
         // a finishing countdown cancels its own job here: the save is launched apart so it still runs
-        cancelCountdown(connection)
+        stopCountdown(connection)
         viewModelScope.launch { connections.setMessaged(connection, at) }
     }
 

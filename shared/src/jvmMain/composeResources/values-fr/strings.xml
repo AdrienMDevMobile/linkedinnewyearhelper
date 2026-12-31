@@ -33,4 +33,24 @@
     <string name="templates_preview_for">Aperçu pour %1$s %2$s</string>
     <string name="templates_delete_title">Supprimer %1$s ?</string>
     <string name="templates_delete_text">Ses versions EN et FR sont supprimées du dossier de données.</string>
+    <string name="copy_blocked_no_version">Pas de version %1$s</string>
+    <string name="copy_blocked_missing">Manquant : %1$s</string>
+    <string name="placeholder_first_name">prénom</string>
+    <string name="placeholder_last_name">nom</string>
+    <string name="placeholder_company">entreprise</string>
+    <string name="copy_select_row_hint">Sélectionnez cette ligne pour copier son message</string>
+    <string name="countdown_seconds">Contactée dans %1$d s</string>
+    <string name="connection_no_url">Pas d'URL de profil dans l'export des relations</string>
+    <string name="templates_warning_no_version">Aucune version EN ou FR pour l'instant</string>
+    <string name="templates_badge_written">Version %1$s écrite</string>
+    <string name="templates_badge_missing">Version %1$s manquante</string>
+    <string name="templates_empty_title">Aucun modèle de message</string>
+    <string name="templates_empty_text">Ajoutez-en un, puis écrivez sa version EN ou FR.</string>
+    <string name="notice_imported">%1$d relations importées depuis %2$s</string>
+    <string name="notice_all_pending">Toutes les relations sont de nouveau à contacter</string>
+    <string name="notice_not_export">%1$s n'est pas un export des relations : il manque %2$s</string>
+    <string name="name_required">Le nom est obligatoire</string>
+    <string name="name_too_long">Le nom dépasse %1$d caractères</string>
+    <string name="name_invalid_chars">Utilisez uniquement des lettres, chiffres, espaces, - et _</string>
+    <string name="name_duplicate">Un modèle de message nommé %1$s existe déjà</string>
 </resources>

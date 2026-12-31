@@ -6,16 +6,16 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.example.linkedinnewyearhelper.data.models.Connection
 import com.example.linkedinnewyearhelper.data.models.Language
 import com.example.linkedinnewyearhelper.data.models.MessageTemplate
+import com.example.linkedinnewyearhelper.view.theme.AppTheme
 import java.time.Instant
 
 internal val previewConnections = listOf(
-    Connection(1, "Ada", "Lovelace", "https://www.linkedin.com/in/ada", "Analytical Engines", null),
-    Connection(2, "Alan", "Turing", "https://www.linkedin.com/in/alan", "Bletchley Park", null),
+    Connection(1, "Ada", "Lovelace", "https://www.linkedin.com/in/ada", "Analytical Engines", null, "Programmer"),
+    Connection(2, "Alan", "Turing", "https://www.linkedin.com/in/alan", "Bletchley Park", null, "Cryptanalyst"),
     Connection(3, "Grace", "Hopper", "", "", null),
 )
 
@@ -30,6 +30,6 @@ internal val previewTemplates = listOf(
 internal val previewTemplateNames = previewTemplates.map { it.name }
 
 @Composable
-internal fun MaterialThemeOnGray(content: @Composable () -> Unit) = MaterialTheme {
-    Box(Modifier.background(Color.LightGray).padding(8.dp)) { content() }
+internal fun MaterialThemeOnGray(content: @Composable () -> Unit) = AppTheme(dark = false) {
+    Box(Modifier.background(MaterialTheme.colorScheme.surface).padding(8.dp)) { content() }
 }

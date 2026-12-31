@@ -41,6 +41,7 @@ class TemplatesViewModel(
             val text = selected?.versions?.get(l.language).orEmpty()
             TemplatesUiState(
                 templates = list,
+                unknownByTemplate = list.associate { t -> t.name to t.versions.values.flatMap(::unknownPlaceholders).toSet() },
                 selected = selected,
                 language = l.language,
                 draftName = l.draftName,

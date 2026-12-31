@@ -45,5 +45,5 @@ private fun PreviewTemplateNameTextEdit() = MaterialThemeOnGray {
 @Preview
 @Composable
 private fun PreviewTemplateNameTextEditError() = MaterialThemeOnGray {
-    TemplateNameTextEdit("New year", "A Message Template with this name already exists", {}, {})
+    TemplateNameTextEdit("New year", "A Message Template named New year already exists", {}, {})
 }
