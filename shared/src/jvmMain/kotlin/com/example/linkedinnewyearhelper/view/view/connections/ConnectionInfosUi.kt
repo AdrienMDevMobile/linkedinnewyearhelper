@@ -28,7 +28,7 @@ internal fun ConnectionInfosUi(connection: Connection, focused: Boolean, onOpenP
 }
 
 @Composable
-internal fun ConnectionInfosUiFocused(connection: Connection, onOpenProfile: () -> Unit) {
+private fun ConnectionInfosUiFocused(connection: Connection, onOpenProfile: () -> Unit) {
     Name(connection, MaterialTheme.typography.titleMedium, onOpenProfile)
     Text(
         listOf(connection.position, connection.company).filter { it.isNotBlank() }.joinToString(" · "),
@@ -40,7 +40,7 @@ internal fun ConnectionInfosUiFocused(connection: Connection, onOpenProfile: () 
 }
 
 @Composable
-internal fun ConnectionInfosUiUnfocused(connection: Connection, onOpenProfile: () -> Unit) {
+private fun ConnectionInfosUiUnfocused(connection: Connection, onOpenProfile: () -> Unit) {
     Row {
         Name(connection, MaterialTheme.typography.bodyMedium, onOpenProfile)
         if (connection.company.isNotBlank() && hasName(connection)) Text(

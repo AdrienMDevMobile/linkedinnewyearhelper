@@ -5,7 +5,7 @@ import java.io.File
 import java.time.Instant
 
 fun person(id: Int, first: String, last: String = "X", company: String = "", at: Instant? = null) =
-    Connection(id, first, last, "u$id", company, messagedAt = at)
+    Connection(id, first, last, "u$id", company, at)
 
 val EXPORT = """
 Notes:

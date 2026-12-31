@@ -14,9 +14,9 @@ import com.example.linkedinnewyearhelper.view.theme.AppTheme
 import java.time.Instant
 
 internal val previewConnections = listOf(
-    Connection(1, "Ada", "Lovelace", "https://www.linkedin.com/in/ada", "Analytical Engines", position = "Programmer", messagedAt = null),
-    Connection(2, "Alan", "Turing", "https://www.linkedin.com/in/alan", "Bletchley Park", position = "Cryptanalyst", messagedAt = null),
-    Connection(3, "Grace", "Hopper", "", "", messagedAt = null),
+    Connection(1, "Ada", "Lovelace", "https://www.linkedin.com/in/ada", "Analytical Engines", null, "Programmer"),
+    Connection(2, "Alan", "Turing", "https://www.linkedin.com/in/alan", "Bletchley Park", null, "Cryptanalyst"),
+    Connection(3, "Grace", "Hopper", "", "", null),
 )
 
 internal val previewMessaged = previewConnections.map { it.copy(messagedAt = Instant.parse("2026-12-28T10:15:00Z")) }

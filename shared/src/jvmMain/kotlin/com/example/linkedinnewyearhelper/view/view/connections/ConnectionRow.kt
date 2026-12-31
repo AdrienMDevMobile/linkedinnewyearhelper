@@ -52,11 +52,6 @@ internal class RowActions(
     val onMarkMessaged: (Connection) -> Unit = {},
 )
 
-/** Layout shared by the header and every row. */
-internal class TemplateColumns(val templateNames: List<String>, val width: Dp) {
-    val sideBySide = sideBySide(width)
-}
-
 private val COUNTDOWN_MIN = 360.dp
 
 internal fun Modifier.onHover(onChange: (Boolean) -> Unit) =

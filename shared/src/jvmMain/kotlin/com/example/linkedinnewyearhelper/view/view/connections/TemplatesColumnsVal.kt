@@ -3,6 +3,11 @@ package com.example.linkedinnewyearhelper.view.view.connections
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
+/** Layout shared by the header and every row. */
+internal class TemplateColumns(val templateNames: List<String>, val width: Dp) {
+    val sideBySide = sideBySide(width)
+}
+
 private val CONNECTION_COLUMN_MIN = 280.dp
 
 /** Each template column's width: what the Connection column leaves, split evenly, clamped to 56–180 dp. */

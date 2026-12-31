@@ -30,9 +30,8 @@ class FileConnectionDataSource(
                             lastName = r["lastName"],
                             url = r["url"],
                             company = r["company"],
-                            position = if (r.isSet("position")) r["position"] else "",
                             messagedAt = r["messagedAt"].ifEmpty { null }?.let(Instant::parse),
-
+                            position = if (r.isSet("position")) r["position"] else "",
                         )
                     }
                 } to null
